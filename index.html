@@ -662,9 +662,9 @@
             <div class="food-grid">
               <div class="food-col-left">
                 <div class="tool-head">
-                  <span class="card-kicker">PHOTO CAPTURE OR MEAL SEARCH</span>
-                  <h3>Food Photo &amp; Meal Calorie Checker</h3>
-                  <p>Take a photo of your plate, upload a picture, or type what you ate to check calories, protein, carbs, and fats.</p>
+                  <span class="card-kicker">ON-DEVICE AI VISION + GRAM-ACCURATE NUTRITION DB</span>
+                  <h3>Food Photo &amp; Meal Calorie Scanner</h3>
+                  <p>Snap or upload a meal photo for real AI food recognition, or type exact grams &amp; dishes (e.g. &ldquo;200g chicken breast, 150g rice&rdquo;) for precise calories and macros.</p>
                 </div>
 
                 <div class="food-dropzone" id="foodDropzone">
@@ -675,8 +675,8 @@
                     <div class="dropzone-icon">
                       <i data-lucide="camera" class="icon-md"></i>
                     </div>
-                    <p class="dropzone-title">Snap or Upload Your Meal Photo</p>
-                    <p class="dropzone-sub">Works with your phone camera or any JPG, PNG, WebP image</p>
+                    <p class="dropzone-title">Snap, Upload, or Paste (Ctrl+V) Your Meal Photo</p>
+                    <p class="dropzone-sub">Powered by on-device TensorFlow AI &bull; Works 100% free &amp; private in your browser</p>
                     <div class="dropzone-actions">
                       <button type="button" class="btn-pill-white btn-pill-sm" id="openCameraBtn">
                         <i data-lucide="camera" class="icon-xs"></i>
@@ -692,26 +692,31 @@
                   <div class="dropzone-preview" id="dropzonePreview" hidden>
                     <img id="foodPreviewImg" src="" alt="Captured food meal preview" />
                     <div class="scan-laser" id="scanLaser" hidden></div>
-                    <span class="preview-badge mono" id="previewScanStatus">PHOTO ANALYZED</span>
+                    <span class="preview-badge mono" id="previewScanStatus">ANALYZING IMAGE...</span>
                     <button type="button" class="preview-clear-btn" id="clearFoodImgBtn" aria-label="Remove meal image">
                       <i data-lucide="x" class="icon-xs"></i>
                     </button>
                   </div>
                 </div>
 
+                <!-- AI Detection Summary & Confidence Notice -->
                 <div class="detected-box" id="detectedSuggestions" hidden>
-                  <span class="detected-label mono"><i data-lucide="sparkles" class="icon-xs"></i> TOP MEAL MATCHES &mdash; TAP TO CONFIRM:</span>
+                  <div class="detected-top-row">
+                    <span class="detected-label mono" id="detectedHeading"><i data-lucide="sparkles" class="icon-xs"></i> AI VISION MATCHES &mdash; TAP TO CONFIRM:</span>
+                    <span class="confidence-pill mono" id="aiConfidenceBadge" hidden>92% MATCH</span>
+                  </div>
+                  <p class="detected-note" id="detectedNote" hidden></p>
                   <div class="suggestion-chips" id="suggestionChips"></div>
                 </div>
 
                 <div class="food-search-wrap">
-                  <label for="foodSearchInput">Or type your meal (e.g. &ldquo;2 roti, paneer bhurji&rdquo; or &ldquo;3 boiled eggs, oats&rdquo;)</label>
+                  <label for="foodSearchInput">Type exact meal &amp; grams (e.g. &ldquo;200g chicken breast, 150g rice&rdquo; or &ldquo;3 boiled eggs, 2 roti&rdquo;)</label>
                   <div class="search-row">
                     <div class="search-input-box">
                       <i data-lucide="search" class="icon-xs search-ico"></i>
-                      <input type="text" id="foodSearchInput" placeholder="Type any Indian or fitness dish..." autocomplete="off" />
+                      <input type="text" id="foodSearchInput" placeholder="e.g. 150g paneer, 2 roti or banana..." autocomplete="off" />
                     </div>
-                    <button type="button" class="btn-pill-white btn-pill-sm" id="analyzeTextFoodBtn">Check</button>
+                    <button type="button" class="btn-pill-white btn-pill-sm" id="analyzeTextFoodBtn">Calculate</button>
                   </div>
                   <div class="food-autocomplete" id="foodAutocomplete" hidden></div>
                 </div>
@@ -722,21 +727,21 @@
                     <button type="button" class="quick-chip" data-food="Grilled Chicken & Rice Bowl">Chicken &amp; Rice</button>
                     <button type="button" class="quick-chip" data-food="Paneer Bhurji & 2 Roti">Paneer &amp; Roti</button>
                     <button type="button" class="quick-chip" data-food="Masala Dosa with Sambar">Masala Dosa</button>
-                    <button type="button" class="quick-chip" data-food="Boiled Eggs (3 Whole)">3 Boiled Eggs</button>
-                    <button type="button" class="quick-chip" data-food="Chicken Biryani (1 Plate)">Chicken Biryani</button>
+                    <button type="button" class="quick-chip" data-food="Boiled Eggs (Whole)">Boiled Eggs</button>
+                    <button type="button" class="quick-chip" data-food="Chicken Biryani">Chicken Biryani</button>
                     <button type="button" class="quick-chip" data-food="Oats & Whey Protein Bowl">Oats &amp; Whey</button>
                     <button type="button" class="quick-chip" data-food="Ragi Mudde & Sambar">Ragi Mudde</button>
-                    <button type="button" class="quick-chip" data-food="Idli Sambar (3 Pieces)">3 Idli Sambar</button>
+                    <button type="button" class="quick-chip" data-food="Banana">Banana</button>
                   </div>
                 </div>
 
                 <details class="ai-key-box">
                   <summary class="mono">
                     <i data-lucide="cpu" class="icon-xs"></i>
-                    <span>Optional: Connect Live Gemini Vision API Key</span>
+                    <span>Pro Mode (Optional): Add Free Gemini API Key for Mixed Indian Thali AI</span>
                   </summary>
                   <div class="ai-key-inner">
-                    <p>Works right out of the box with our built-in Indian &amp; global food database. Optionally save a Gemini API key in your browser for live AI photo recognition.</p>
+                    <p>Built-in TensorFlow AI recognizes fruits, pizzas, burgers, salads, eggs, breads &amp; bowls for free. For complex multi-item Indian plates, optionally save your own Gemini API key (stored locally in your browser only).</p>
                     <div class="ai-key-row">
                       <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (optional)" autocomplete="off" />
                       <button type="button" class="btn-outline-pill" id="saveGeminiKeyBtn">Save</button>
@@ -750,9 +755,9 @@
                 <div class="result-panel">
                   <div class="food-result-head">
                     <div>
-                      <span class="card-kicker" id="foodMatchMode">ESTIMATED NUTRITION</span>
+                      <span class="card-kicker" id="foodMatchMode">VERIFIED NUTRITION</span>
                       <h4 id="foodResultName">Grilled Chicken &amp; Rice Bowl</h4>
-                      <span class="serving-sub" id="foodServingNote">1 bowl (~350g)</span>
+                      <span class="serving-sub" id="foodServingNote">350g &bull; 1 standard bowl</span>
                     </div>
                     <div class="kcal-readout">
                       <strong class="mono" id="foodResultCal">510</strong>
@@ -760,14 +765,28 @@
                     </div>
                   </div>
 
-                  <div class="portion-strip">
-                    <span>Serving Size</span>
+                  <!-- Gram-Accurate Weight Control + Serving Presets -->
+                  <div class="gram-control-box" id="gramControlBox">
+                    <div class="gram-top-row">
+                      <label for="foodGramsInput">Exact Weight (grams)</label>
+                      <div class="gram-input-wrap">
+                        <input type="number" id="foodGramsInput" value="350" min="10" max="1500" step="5" />
+                        <span class="mono">g</span>
+                      </div>
+                    </div>
+                    <input type="range" id="foodGramsSlider" min="25" max="700" step="5" value="350" class="dark-slider" />
                     <div class="portion-pills" id="portionPills">
                       <button type="button" class="portion-btn" data-mult="0.5">0.5x</button>
-                      <button type="button" class="portion-btn is-active" data-mult="1">1x</button>
+                      <button type="button" class="portion-btn is-active" data-mult="1">1x Std</button>
                       <button type="button" class="portion-btn" data-mult="1.5">1.5x</button>
                       <button type="button" class="portion-btn" data-mult="2">2x</button>
                     </div>
+                  </div>
+
+                  <!-- Multi-Item Breakdown (shown when user types multiple foods like "200g chicken, 150g rice") -->
+                  <div class="parsed-breakdown" id="parsedBreakdown" hidden>
+                    <span class="mono breakdown-title">ITEMIZED BREAKDOWN:</span>
+                    <ul id="parsedBreakdownList"></ul>
                   </div>
 
                   <div class="macro-tiles">
@@ -1387,5 +1406,6 @@
 
   <script defer src="./js/biceps-nerve.js"></script>
   <script defer src="./js/main.js"></script>
+  <script defer src="./js/food-scanner.js"></script>
 </body>
 </html>

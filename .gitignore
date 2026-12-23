@@ -1,0 +1,39 @@
+# IDE & Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Dependencies & Build artifacts (if added later)
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+
+# Logs & Environment
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+# Raw unoptimized source images (web-optimized versions live in assets/images/)
+Gemini_Generated_Image*.png
+
+# Temporary files
+tmp/
+temp/
+*.tmp

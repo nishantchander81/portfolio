@@ -53,6 +53,43 @@
   /* Shared UI bridge for modular scripts (e.g. food-scanner.js) */
   window.NishantUI = { showToast, setAttachedMetric };
 
+  /* 2B. Dark Mode / Light Mode Toggle with localStorage Persistence */
+  const themeToggleBtns = [
+    document.getElementById('themeToggleBtn'),
+    document.getElementById('mobileThemeToggleBtn')
+  ].filter(Boolean);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(theme, notify) {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', mode);
+    try {
+      localStorage.setItem('nc_theme', mode);
+    } catch (_) {}
+    if (themeMeta) themeMeta.setAttribute('content', mode === 'light' ? '#F8FAFC' : '#000000');
+    themeToggleBtns.forEach((btn) => {
+      btn.setAttribute('aria-label', mode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode');
+      btn.setAttribute('aria-pressed', String(mode === 'light'));
+    });
+    if (notify) showToast(mode === 'light' ? 'Light Mode enabled' : 'Dark Mode enabled');
+  }
+
+  const savedTheme = (function () {
+    try {
+      return localStorage.getItem('nc_theme');
+    } catch (_) {
+      return null;
+    }
+  })();
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+
+  themeToggleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const curr = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(curr === 'light' ? 'dark' : 'light', true);
+    });
+  });
+
   /* 3. Dynamic Year & Real Direct Contact Links */
   const yearEl = document.getElementById('currentYear');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -246,8 +283,28 @@
   const bmiCategoryBadge = document.getElementById('bmiCategoryBadge');
   const bmiMarker = document.getElementById('bmiMarker');
   const bmiHealthyRange = document.getElementById('bmiHealthyRange');
+  const bmiDeltaText = document.getElementById('bmiDeltaText');
   const bmiAdviceText = document.getElementById('bmiAdviceText');
   const useBmiBtn = document.getElementById('useBmiBtn');
+
+  function syncMetricToImperial(hCm, wKg) {
+    const totalInches = Math.round(hCm / 2.54);
+    const ft = Math.floor(totalInches / 12);
+    const inc = totalInches % 12;
+    const lbs = Math.round(wKg * 2.20462);
+    if (bmiFeet) bmiFeet.value = String(Math.min(Math.max(ft, 3), 7));
+    if (bmiInches) bmiInches.value = String(Math.min(Math.max(inc, 0), 11));
+    if (bmiLbs) bmiLbs.value = String(Math.min(Math.max(lbs, 65), 500));
+  }
+
+  function syncImperialToMetric(ft, inc, lbs) {
+    const hCm = Math.round((ft * 12 + inc) * 2.54);
+    const wKg = Math.round(lbs * 0.45359237);
+    if (bmiHeightCm) bmiHeightCm.value = String(Math.min(Math.max(hCm, 100), 240));
+    if (bmiHeightRange) bmiHeightRange.value = String(Math.min(Math.max(hCm, 130), 220));
+    if (bmiWeightKg) bmiWeightKg.value = String(Math.min(Math.max(wKg, 30), 250));
+    if (bmiWeightRange) bmiWeightRange.value = String(Math.min(Math.max(wKg, 35), 160));
+  }
 
   function computeBmi() {
     let hM = 1.76;
@@ -299,6 +356,15 @@
         ? `${minKg.toFixed(1)} – ${maxKg.toFixed(1)} kg`
         : `${(minKg * 2.20462).toFixed(0)} – ${(maxKg * 2.20462).toFixed(0)} lbs`;
 
+    let deltaLabel = 'In Healthy Range';
+    if (wKg > maxKg) {
+      const diff = wKg - maxKg;
+      deltaLabel = bmiUnit === 'metric' ? `-${diff.toFixed(1)} kg to healthy max` : `-${(diff * 2.20462).toFixed(0)} lbs to healthy max`;
+    } else if (wKg < minKg) {
+      const diff = minKg - wKg;
+      deltaLabel = bmiUnit === 'metric' ? `+${diff.toFixed(1)} kg to healthy min` : `+${(diff * 2.20462).toFixed(0)} lbs to healthy min`;
+    }
+
     const pct = ((Math.min(Math.max(bmi, 15), 40) - 15) / 25) * 100;
 
     if (bmiValueEl) bmiValueEl.textContent = bmiFixed;
@@ -308,17 +374,26 @@
     }
     if (bmiMarker) bmiMarker.style.left = `${pct.toFixed(1)}%`;
     if (bmiHealthyRange) bmiHealthyRange.textContent = rangeText;
+    if (bmiDeltaText) bmiDeltaText.textContent = deltaLabel;
     if (bmiAdviceText) bmiAdviceText.textContent = advice;
 
-    latestBmi = { bmi: bmiFixed, category, hCm: Math.round(hM * 100), wKg: Math.round(wKg), rangeText };
+    latestBmi = { bmi: bmiFixed, category, hCm: Math.round(hM * 100), wKg: Math.round(wKg), rangeText, deltaLabel };
   }
 
   if (bmiUnitToggle) {
     bmiUnitToggle.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextUnit = btn.dataset.unit || 'metric';
+        if (nextUnit === bmiUnit) return;
+        // Two-way convert current user numbers so BMI stays identical across unit switch
+        if (nextUnit === 'imperial') {
+          syncMetricToImperial(parseFloat(bmiHeightCm?.value) || 176, parseFloat(bmiWeightKg?.value) || 74);
+        } else {
+          syncImperialToMetric(parseFloat(bmiFeet?.value) || 5, parseFloat(bmiInches?.value) || 9, parseFloat(bmiLbs?.value) || 163);
+        }
         bmiUnitToggle.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
-        bmiUnit = btn.dataset.unit || 'metric';
+        bmiUnit = nextUnit;
         if (bmiMetricFields) bmiMetricFields.hidden = bmiUnit !== 'metric';
         if (bmiImperialFields) bmiImperialFields.hidden = bmiUnit !== 'imperial';
         computeBmi();

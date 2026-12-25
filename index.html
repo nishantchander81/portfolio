@@ -33,6 +33,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="./assets/images/hero-physique-pullup.jpg" fetchpriority="high" />
+  <script>
+    (function(){var t=localStorage.getItem('nc_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}})();
+  </script>
   <link rel="stylesheet" href="./css/styles.css" />
 
   <!-- Open-Source Lucide Icons (ISC License) -->
@@ -103,6 +106,15 @@
           }
         },
         {
+          "@type": "WebApplication",
+          "name": "Nishant Chander Free BMI & Food Photo Calorie Calculator",
+          "url": "https://nishantchander81.github.io/portfolio/#tools",
+          "applicationCategory": "HealthApplication",
+          "operatingSystem": "Web",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+          "description": "Free on-device AI Food Photo Calorie Scanner, Indian & global meal calorie estimator, BMI Calculator, and Daily Calorie & Protein Calculator."
+        },
+        {
           "@type": "FAQPage",
           "mainEntity": [
             {
@@ -163,8 +175,13 @@
         </nav>
       </div>
 
-      <!-- FITTR Right Capsule Pill -->
+      <!-- FITTR Right Capsule Pill + Dark/Light Theme Toggle -->
       <div class="header-right">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to Light Mode" title="Toggle Dark / Light Mode">
+          <i data-lucide="sun" class="icon-xs theme-icon-sun"></i>
+          <i data-lucide="moon" class="icon-xs theme-icon-moon"></i>
+        </button>
+
         <div class="header-capsule">
           <a href="https://wa.me/917892897133?text=Hi%20Nishant!%20I%27m%20interested%20in%20Online%20Fitness%20Coaching." class="capsule-link" target="_blank" rel="noopener noreferrer">
             <i data-lucide="message-circle" class="icon-xs"></i>
@@ -182,15 +199,21 @@
 
     <!-- FITTR Stepped Hairline Border -->
     <svg class="header-step-line" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 1 L268 1 L292 19 L1440 19" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" vector-effect="non-scaling-stroke" />
+      <path d="M0 1 L268 1 L292 19 L1440 19" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
     </svg>
 
     <!-- Mobile Navigation Drawer -->
     <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
       <div class="mobile-drawer-inner">
         <div class="mobile-drawer-bio">
-          <strong>Nishant Chander</strong>
-          <span>Fitness Coach &bull; Bangalore &bull; Mr. Karnataka &amp; Mr. Kolar</span>
+          <div>
+            <strong>Nishant Chander</strong>
+            <span>Fitness Coach &bull; Bangalore &bull; Mr. Karnataka &amp; Mr. Kolar</span>
+          </div>
+          <button type="button" class="theme-toggle-btn" id="mobileThemeToggleBtn" aria-label="Switch Theme">
+            <i data-lucide="sun" class="icon-xs theme-icon-sun"></i>
+            <i data-lucide="moon" class="icon-xs theme-icon-moon"></i>
+          </button>
         </div>
         <a href="#vision" class="mobile-link">Vision</a>
         <a href="#programs" class="mobile-link">Coaching &amp; Plans</a>
@@ -269,21 +292,23 @@
           </div>
         </div>
 
-        <!-- Right: Perfectly Aligned Studio Editorial Portrait Card -->
+        <!-- Right: Seamlessly Blended Studio Portrait (Sinks Organically Into the Page) -->
         <div class="hero-visual">
-          <div class="hero-portrait-card">
-            <img
-              src="./assets/images/hero-physique-pullup.jpg"
-              alt="Nishant Chander, Fitness Coach in Bangalore, Mr. Karnataka and Mr. Kolar Men's Physique Champion"
-              width="1200"
-              height="1600"
-              fetchpriority="high"
-              decoding="async"
-            />
-            <div class="hero-portrait-overlay" aria-hidden="true"></div>
+          <div class="hero-sink-stage">
+            <div class="hero-sink-glow" aria-hidden="true"></div>
+            <div class="hero-sink-figure">
+              <img
+                src="./assets/images/hero-physique-pullup.jpg"
+                alt="Nishant Chander, Fitness Coach in Bangalore, hanging from pull-up bar — Mr. Karnataka and Mr. Kolar Men's Physique"
+                width="1200"
+                height="1600"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
 
-            <!-- Integrated Bottom Glass Identity Bar (Perfectly Aligned Inside Frame) -->
-            <div class="hero-card-footer">
+            <!-- Minimal Floating Status Pill Seamlessly Anchored Below -->
+            <div class="hero-float-bar">
               <div class="hero-card-id">
                 <strong>Nishant Chander</strong>
                 <span>Fitness Coach &bull; Bangalore, India</span>
@@ -734,21 +759,6 @@
                     <button type="button" class="quick-chip" data-food="Banana">Banana</button>
                   </div>
                 </div>
-
-                <details class="ai-key-box">
-                  <summary class="mono">
-                    <i data-lucide="cpu" class="icon-xs"></i>
-                    <span>Pro Mode (Optional): Add Free Gemini API Key for Mixed Indian Thali AI</span>
-                  </summary>
-                  <div class="ai-key-inner">
-                    <p>Built-in TensorFlow AI recognizes fruits, pizzas, burgers, salads, eggs, breads &amp; bowls for free. For complex multi-item Indian plates, optionally save your own Gemini API key (stored locally in your browser only).</p>
-                    <div class="ai-key-row">
-                      <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (optional)" autocomplete="off" />
-                      <button type="button" class="btn-outline-pill" id="saveGeminiKeyBtn">Save</button>
-                    </div>
-                    <span class="ai-key-status mono" id="geminiKeyStatus"></span>
-                  </div>
-                </details>
               </div>
 
               <div class="food-col-right">
@@ -917,14 +927,18 @@
 
                   <div class="bmi-scale-box">
                     <div class="bmi-bar">
-                      <div class="z-under"></div>
-                      <div class="z-normal"></div>
-                      <div class="z-over"></div>
-                      <div class="z-obese"></div>
-                      <div class="bmi-needle" id="bmiMarker" style="left: 36%"></div>
+                      <div class="z-under" title="Underweight (<18.5)"></div>
+                      <div class="z-normal" title="Healthy (18.5–24.9)"></div>
+                      <div class="z-over" title="Overweight (25–29.9)"></div>
+                      <div class="z-obese" title="Obese (30+)"></div>
+                      <div class="bmi-needle" id="bmiMarker" style="left: 35.6%"></div>
                     </div>
-                    <div class="bmi-ticks mono">
-                      <span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span>
+                    <div class="bmi-ticks-exact mono">
+                      <span style="left:0%">15</span>
+                      <span style="left:14%">18.5</span>
+                      <span style="left:40%">25</span>
+                      <span style="left:60%">30</span>
+                      <span style="left:100%">40</span>
                     </div>
                   </div>
 
@@ -934,8 +948,8 @@
                       <strong class="mono" id="bmiHealthyRange">57.3 &ndash; 77.1 kg</strong>
                     </div>
                     <div class="bmi-stat-box">
-                      <span>Indian Ideal Range</span>
-                      <strong class="mono">18.5 &ndash; 22.9 BMI</strong>
+                      <span>Distance to Goal</span>
+                      <strong class="mono" id="bmiDeltaText">In Healthy Range</strong>
                     </div>
                   </div>
 

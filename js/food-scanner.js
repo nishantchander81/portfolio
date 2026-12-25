@@ -1,84 +1,82 @@
 /**
  * NISHANT CHANDER — Precision Food Photo & Gram-Accurate Calorie Scanner
  *
- * Layer 1: On-Device TensorFlow.js + MobileNet v2 (100% free, zero API key, private in browser)
- * Layer 2: Verified 52-Item USDA/ICMR Per-100g Nutrition Database + Exact Gram Weight Control
- * Layer 3: True Gram/Unit-Aware Multi-Item Text Parser ("200g chicken breast, 150g rice, 2 roti")
- * Layer 4: Optional Live Gemini Vision API (gemini-2.5-flash) for complex mixed Indian thalis
+ * 100% Free, On-Device, Private in Browser (Zero API Keys Required):
+ *  - Multi-Crop TensorFlow.js + MobileNet v2 Ensemble (Full Photo + 70% Center Plate Crop)
+ *  - Verified 52-Item USDA/ICMR Per-100g Nutrition Database + Exact Gram Weight Control
+ *  - Gram & Count-Aware Multi-Item Text Parser ("200g chicken breast, 150g rice, 2 roti")
  */
 (function initPrecisionFoodScanner() {
   'use strict';
 
   /* ========================================================================
      1. VERIFIED PER-100G NUTRITION DATABASE (USDA / ICMR STANDARD VALUES)
-        Each food stores exact per-100g macros + default serving grams + ImageNet mappings
   ======================================================================== */
   const FOOD_DB = [
     // --- Indian & Karnataka Fitness Staples ---
-    { name: 'Grilled Chicken & Rice Bowl', keywords: ['chicken and rice', 'chicken rice', 'chicken bowl'], imagenet: [], defaultGrams: 350, unitLabel: '1 standard bowl', kcal100: 146, p100: 13.1, c100: 15.4, f100: 3.1, fib100: 1.1, verdict: 'High protein and clean carbs — top choice for lean muscle gain and fat loss.' },
-    { name: 'Grilled Chicken Breast', keywords: ['chicken breast', 'grilled chicken', 'roasted chicken', 'chicken'], imagenet: ['rotisserie', 'drumstick', 'meat loaf'], defaultGrams: 200, unitLabel: '1 cooked breast', kcal100: 165, p100: 31.0, c100: 0, f100: 3.6, fib100: 0, verdict: 'Leanest whole-food protein source — 31g protein per 100g cooked.' },
-    { name: 'Paneer (Cottage Cheese)', keywords: ['paneer', 'cottage cheese', 'paneer bhurji', 'palak paneer'], imagenet: [], defaultGrams: 150, unitLabel: '1 serving', kcal100: 265, p100: 18.3, c100: 3.4, f100: 20.8, fib100: 0, verdict: 'Great vegetarian protein — switch to low-fat paneer if cutting calories.' },
-    { name: 'Paneer Bhurji & 2 Roti', keywords: ['paneer roti', 'paneer bhurji roti'], imagenet: [], defaultGrams: 260, unitLabel: '150g bhurji + 2 rotis', kcal100: 208, p100: 11.5, c100: 17.7, f100: 9.2, fib100: 2.7, verdict: 'Solid vegetarian high-protein meal for everyday Indian kitchens.' },
-    { name: 'Paneer Tikka', keywords: ['paneer tikka', 'tikka', 'tandoori paneer'], imagenet: [], defaultGrams: 200, unitLabel: '6–8 grilled pieces', kcal100: 240, p100: 17.0, c100: 6.0, f100: 16.0, fib100: 1.5, verdict: 'High-protein veg starter; keep oil brushing light for fat loss.' },
-    { name: 'Whole Wheat Roti / Chapati', keywords: ['roti', 'chapati', 'phulka', 'wheat roti'], imagenet: ['tortilla'], defaultGrams: 35, unitLabel: '1 medium roti', kcal100: 297, p100: 9.8, c100: 59.5, f100: 2.5, fib100: 8.5, verdict: 'Clean everyday complex carbs — pair with paneer, eggs, dal, or chicken.' },
-    { name: 'Steamed White Rice (Cooked)', keywords: ['white rice', 'rice', 'chawal', 'steamed rice', 'jeera rice'], imagenet: ['fried rice'], defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 130, p100: 2.7, c100: 28.2, f100: 0.3, fib100: 0.4, verdict: 'Clean, easy-to-digest carb source — great before or after gym sessions.' },
-    { name: 'Brown Rice (Cooked)', keywords: ['brown rice'], imagenet: [], defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 112, p100: 2.6, c100: 23.5, f100: 0.9, fib100: 1.8, verdict: 'Steady energy with extra fiber and minerals.' },
-    { name: 'Masala Dosa with Sambar', keywords: ['masala dosa', 'dosa', 'plain dosa'], imagenet: ['crepe', 'pancake'], defaultGrams: 220, unitLabel: '1 dosa + sambar', kcal100: 175, p100: 4.5, c100: 28.2, f100: 5.0, fib100: 2.7, verdict: 'Classic South Indian energy meal — add eggs or whey on the side for protein.' },
-    { name: 'Idli (Steamed)', keywords: ['idli', 'idli sambar', 'idly'], imagenet: [], defaultGrams: 45, unitLabel: '1 steamed idli', kcal100: 146, p100: 4.9, c100: 28.8, f100: 0.8, fib100: 2.0, verdict: 'Light, steamed, low-fat South Indian carbs — awesome pre-workout breakfast.' },
-    { name: 'Ragi Mudde & Sambar', keywords: ['ragi mudde', 'ragi', 'mudde', 'millet'], imagenet: [], defaultGrams: 280, unitLabel: '1 ragi ball + sambar', kcal100: 121, p100: 3.9, c100: 22.9, f100: 1.4, fib100: 3.2, verdict: 'Karnataka powerhouse — rich in calcium, fiber, and long-lasting energy.' },
-    { name: 'Chicken Biryani', keywords: ['chicken biryani', 'biryani', 'dum biryani'], imagenet: ['paella', 'fried rice'], defaultGrams: 350, unitLabel: '1 standard plate', kcal100: 183, p100: 9.2, c100: 19.4, f100: 6.8, fib100: 1.1, verdict: 'Tasty high-calorie favorite — pair with cucumber raita and watch portion weight.' },
-    { name: 'Dal Tadka / Cooked Lentils', keywords: ['dal', 'daal', 'lentil', 'sambar', 'tadka'], imagenet: ['consomme', 'soup bowl'], defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 108, p100: 6.2, c100: 14.5, f100: 2.8, fib100: 4.1, verdict: 'Nutritious fiber-rich base — combine with rice/roti plus a lean protein source.' },
-    { name: 'Dal Chawal & Curd', keywords: ['dal chawal', 'dal rice'], imagenet: [], defaultGrams: 360, unitLabel: '1 bowl dal + rice + curd', kcal100: 131, p100: 4.4, c100: 21.1, f100: 2.8, fib100: 2.2, verdict: 'Comforting Indian staple — add 100g paneer, soya, or chicken for higher protein.' },
-    { name: 'Soya Chunks (Dry Weight)', keywords: ['soya', 'soy chunks', 'soya chunks', 'nutrela'], imagenet: [], defaultGrams: 50, unitLabel: '50g dry (~150g boiled)', kcal100: 345, p100: 52.0, c100: 33.0, f100: 0.5, fib100: 13.0, verdict: 'Budget vegetarian protein champion — 52g protein per 100g dry weight.' },
-    { name: 'Rajma Curry (Cooked)', keywords: ['rajma', 'kidney beans', 'rajma chawal'], imagenet: [], defaultGrams: 200, unitLabel: '1 bowl curry', kcal100: 132, p100: 7.4, c100: 20.8, f100: 2.1, fib100: 5.8, verdict: 'Hearty plant protein and fiber — great for keeping hunger controlled.' },
-    { name: 'Poha with Peanuts', keywords: ['poha', 'flattened rice'], imagenet: [], defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 148, p100: 3.5, c100: 24.0, f100: 4.5, fib100: 2.0, verdict: 'Quick morning carbs — add sprouts, paneer, or eggs for complete nutrition.' },
-    { name: 'South Indian Veg Thali', keywords: ['thali', 'veg thali', 'meals', 'south indian meals'], imagenet: [], defaultGrams: 500, unitLabel: '1 full plate', kcal100: 136, p100: 3.8, c100: 22.4, f100: 3.2, fib100: 2.6, verdict: 'Rich in variety — moderate the rice portion and add curd or paneer.' },
-    { name: 'Chole Bhature', keywords: ['chole bhature', 'bhature', 'puri'], imagenet: [], defaultGrams: 320, unitLabel: '2 bhaturas + chole', kcal100: 238, p100: 5.6, c100: 30.0, f100: 10.6, fib100: 3.1, verdict: 'Calorie-dense treat meal — enjoy occasionally and keep other meals light.' },
-    { name: 'Samosa', keywords: ['samosa'], imagenet: [], defaultGrams: 100, unitLabel: '1 medium samosa', kcal100: 262, p100: 5.5, c100: 32.0, f100: 12.8, fib100: 2.5, verdict: 'Deep-fried snack — watch portion size if targeting belly fat loss.' },
+    { name: 'Grilled Chicken & Rice Bowl', keywords: ['chicken and rice', 'chicken rice', 'chicken bowl'], imagenet: [], hue: 'light', defaultGrams: 350, unitLabel: '1 standard bowl', kcal100: 146, p100: 13.1, c100: 15.4, f100: 3.1, fib100: 1.1, verdict: 'High protein and clean carbs — top choice for lean muscle gain and fat loss.' },
+    { name: 'Grilled Chicken Breast', keywords: ['chicken breast', 'grilled chicken', 'roasted chicken', 'chicken'], imagenet: ['rotisserie', 'drumstick', 'meat loaf', 'barbecue'], hue: 'golden', defaultGrams: 200, unitLabel: '1 cooked breast', kcal100: 165, p100: 31.0, c100: 0, f100: 3.6, fib100: 0, verdict: 'Leanest whole-food protein source — 31g protein per 100g cooked.' },
+    { name: 'Paneer (Cottage Cheese)', keywords: ['paneer', 'cottage cheese', 'paneer bhurji', 'palak paneer'], imagenet: [], hue: 'warm', defaultGrams: 150, unitLabel: '1 serving', kcal100: 265, p100: 18.3, c100: 3.4, f100: 20.8, fib100: 0, verdict: 'Great vegetarian protein — switch to low-fat paneer if cutting calories.' },
+    { name: 'Paneer Bhurji & 2 Roti', keywords: ['paneer roti', 'paneer bhurji roti'], imagenet: [], hue: 'warm', defaultGrams: 260, unitLabel: '150g bhurji + 2 rotis', kcal100: 208, p100: 11.5, c100: 17.7, f100: 9.2, fib100: 2.7, verdict: 'Solid vegetarian high-protein meal for everyday Indian kitchens.' },
+    { name: 'Paneer Tikka', keywords: ['paneer tikka', 'tikka', 'tandoori paneer'], imagenet: [], hue: 'warm', defaultGrams: 200, unitLabel: '6–8 grilled pieces', kcal100: 240, p100: 17.0, c100: 6.0, f100: 16.0, fib100: 1.5, verdict: 'High-protein veg starter; keep oil brushing light for fat loss.' },
+    { name: 'Whole Wheat Roti / Chapati', keywords: ['roti', 'chapati', 'phulka', 'wheat roti'], imagenet: ['tortilla', 'dough'], hue: 'golden', defaultGrams: 35, unitLabel: '1 medium roti', kcal100: 297, p100: 9.8, c100: 59.5, f100: 2.5, fib100: 8.5, verdict: 'Clean everyday complex carbs — pair with paneer, eggs, dal, or chicken.' },
+    { name: 'Steamed White Rice (Cooked)', keywords: ['white rice', 'rice', 'chawal', 'steamed rice', 'jeera rice'], imagenet: ['fried rice'], hue: 'light', defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 130, p100: 2.7, c100: 28.2, f100: 0.3, fib100: 0.4, verdict: 'Clean, easy-to-digest carb source — great before or after gym sessions.' },
+    { name: 'Brown Rice (Cooked)', keywords: ['brown rice'], imagenet: [], hue: 'golden', defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 112, p100: 2.6, c100: 23.5, f100: 0.9, fib100: 1.8, verdict: 'Steady energy with extra fiber and minerals.' },
+    { name: 'Masala Dosa with Sambar', keywords: ['masala dosa', 'dosa', 'plain dosa'], imagenet: ['crepe', 'pancake'], hue: 'golden', defaultGrams: 220, unitLabel: '1 dosa + sambar', kcal100: 175, p100: 4.5, c100: 28.2, f100: 5.0, fib100: 2.7, verdict: 'Classic South Indian energy meal — add eggs or whey on the side for protein.' },
+    { name: 'Idli (Steamed)', keywords: ['idli', 'idli sambar', 'idly'], imagenet: [], hue: 'light', defaultGrams: 45, unitLabel: '1 steamed idli', kcal100: 146, p100: 4.9, c100: 28.8, f100: 0.8, fib100: 2.0, verdict: 'Light, steamed, low-fat South Indian carbs — awesome pre-workout breakfast.' },
+    { name: 'Ragi Mudde & Sambar', keywords: ['ragi mudde', 'ragi', 'mudde', 'millet'], imagenet: [], hue: 'dark', defaultGrams: 280, unitLabel: '1 ragi ball + sambar', kcal100: 121, p100: 3.9, c100: 22.9, f100: 1.4, fib100: 3.2, verdict: 'Karnataka powerhouse — rich in calcium, fiber, and long-lasting energy.' },
+    { name: 'Chicken Biryani', keywords: ['chicken biryani', 'biryani', 'dum biryani'], imagenet: ['paella', 'fried rice'], hue: 'golden', defaultGrams: 350, unitLabel: '1 standard plate', kcal100: 183, p100: 9.2, c100: 19.4, f100: 6.8, fib100: 1.1, verdict: 'Tasty high-calorie favorite — pair with cucumber raita and watch portion weight.' },
+    { name: 'Dal Tadka / Cooked Lentils', keywords: ['dal', 'daal', 'lentil', 'sambar', 'tadka'], imagenet: ['consomme'], hue: 'warm', defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 108, p100: 6.2, c100: 14.5, f100: 2.8, fib100: 4.1, verdict: 'Nutritious fiber-rich base — combine with rice/roti plus a lean protein source.' },
+    { name: 'Dal Chawal & Curd', keywords: ['dal chawal', 'dal rice'], imagenet: [], hue: 'warm', defaultGrams: 360, unitLabel: '1 bowl dal + rice + curd', kcal100: 131, p100: 4.4, c100: 21.1, f100: 2.8, fib100: 2.2, verdict: 'Comforting Indian staple — add 100g paneer, soya, or chicken for higher protein.' },
+    { name: 'Soya Chunks (Dry Weight)', keywords: ['soya', 'soy chunks', 'soya chunks', 'nutrela'], imagenet: [], hue: 'warm', defaultGrams: 50, unitLabel: '50g dry (~150g boiled)', kcal100: 345, p100: 52.0, c100: 33.0, f100: 0.5, fib100: 13.0, verdict: 'Budget vegetarian protein champion — 52g protein per 100g dry weight.' },
+    { name: 'Rajma Curry (Cooked)', keywords: ['rajma', 'kidney beans', 'rajma chawal'], imagenet: [], hue: 'warm', defaultGrams: 200, unitLabel: '1 bowl curry', kcal100: 132, p100: 7.4, c100: 20.8, f100: 2.1, fib100: 5.8, verdict: 'Hearty plant protein and fiber — great for keeping hunger controlled.' },
+    { name: 'Poha with Peanuts', keywords: ['poha', 'flattened rice'], imagenet: [], hue: 'golden', defaultGrams: 200, unitLabel: '1 medium bowl', kcal100: 148, p100: 3.5, c100: 24.0, f100: 4.5, fib100: 2.0, verdict: 'Quick morning carbs — add sprouts, paneer, or eggs for complete nutrition.' },
+    { name: 'South Indian Veg Thali', keywords: ['thali', 'veg thali', 'meals', 'south indian meals'], imagenet: [], hue: 'green', defaultGrams: 500, unitLabel: '1 full plate', kcal100: 136, p100: 3.8, c100: 22.4, f100: 3.2, fib100: 2.6, verdict: 'Rich in variety — moderate the rice portion and add curd or paneer.' },
+    { name: 'Chole Bhature', keywords: ['chole bhature', 'bhature', 'puri'], imagenet: [], hue: 'golden', defaultGrams: 320, unitLabel: '2 bhaturas + chole', kcal100: 238, p100: 5.6, c100: 30.0, f100: 10.6, fib100: 3.1, verdict: 'Calorie-dense treat meal — enjoy occasionally and keep other meals light.' },
+    { name: 'Samosa', keywords: ['samosa'], imagenet: [], hue: 'golden', defaultGrams: 100, unitLabel: '1 medium samosa', kcal100: 262, p100: 5.5, c100: 32.0, f100: 12.8, fib100: 2.5, verdict: 'Deep-fried snack — watch portion size if targeting belly fat loss.' },
 
     // --- Eggs, Protein, Dairy & Fish ---
-    { name: 'Boiled Eggs (Whole)', keywords: ['boiled egg', 'boiled eggs', 'egg', 'eggs', 'anda'], imagenet: ['eggnog'], defaultGrams: 50, unitLabel: '1 large egg', kcal100: 155, p100: 12.6, c100: 1.1, f100: 10.6, fib100: 0, verdict: 'Gold-standard whole protein and vitamins — 1 egg is ~78 kcal & 6.3g protein.' },
-    { name: 'Egg Whites (Cooked)', keywords: ['egg white', 'egg whites', 'whites'], imagenet: [], defaultGrams: 100, unitLabel: '3 large egg whites', kcal100: 52, p100: 10.9, c100: 0.7, f100: 0.2, fib100: 0, verdict: 'Virtually pure lean protein — ideal for cutting fat while preserving muscle.' },
-    { name: 'Omelette (Whole Eggs)', keywords: ['omelette', 'omelet', 'scrambled eggs', 'egg bhurji'], imagenet: [], defaultGrams: 140, unitLabel: '2-egg omelette', kcal100: 154, p100: 10.6, c100: 1.6, f100: 11.8, fib100: 0.3, verdict: 'Quick, filling high-protein breakfast — use minimal oil/butter.' },
-    { name: 'Whey Protein Scoop', keywords: ['whey', 'protein shake', 'whey protein', 'protein powder', 'scoop'], imagenet: ['cup', 'espresso', 'coffee mug'], defaultGrams: 33, unitLabel: '1 standard scoop', kcal100: 378, p100: 73.0, c100: 9.0, f100: 5.5, fib100: 1.0, verdict: 'Fast, convenient 24g protein boost after workouts or between meals.' },
-    { name: 'Oats (Rolled Dry)', keywords: ['oats', 'oatmeal', 'porridge'], imagenet: [], defaultGrams: 50, unitLabel: '1/2 cup dry oats', kcal100: 389, p100: 16.9, c100: 66.3, f100: 6.9, fib100: 10.6, verdict: 'High-fiber slow carbs — great with whey protein, milk, or eggs.' },
-    { name: 'Oats & Whey Protein Bowl', keywords: ['oats whey', 'protein oats', 'proats'], imagenet: [], defaultGrams: 260, unitLabel: '50g oats + 1 scoop whey + banana', kcal100: 158, p100: 13.1, c100: 20.0, f100: 2.7, fib100: 3.1, verdict: 'Balanced muscle-building breakfast keeping you full for hours.' },
-    { name: 'Grilled Fish / Salmon', keywords: ['fish', 'salmon', 'fish curry', 'grilled fish', 'tuna'], imagenet: ['barracouta', 'coho', 'eel'], defaultGrams: 150, unitLabel: '1 fillet', kcal100: 185, p100: 22.5, c100: 0, f100: 10.2, fib100: 0, verdict: 'Rich in lean protein and heart-healthy Omega-3 fatty acids.' },
-    { name: 'Curd / Greek Yogurt', keywords: ['curd', 'dahi', 'yogurt', 'greek yogurt'], imagenet: ['ice cream'], defaultGrams: 200, unitLabel: '1 bowl', kcal100: 78, p100: 6.5, c100: 4.5, f100: 3.5, fib100: 0, verdict: 'Gut-friendly probiotic dairy — great snack or high-protein side.' },
-    { name: 'Milk (Toned)', keywords: ['milk', 'toned milk'], imagenet: [], defaultGrams: 250, unitLabel: '1 glass (250ml)', kcal100: 58, p100: 3.1, c100: 4.8, f100: 3.0, fib100: 0, verdict: 'Good calcium and protein base for oats or post-workout shakes.' },
-    { name: 'Peanut Butter', keywords: ['peanut butter', 'pb'], imagenet: [], defaultGrams: 16, unitLabel: '1 tablespoon', kcal100: 588, p100: 25.0, c100: 20.0, f100: 50.0, fib100: 6.0, verdict: 'Healthy fats and calories — measure with a spoon since it adds up fast.' },
-    { name: 'Almonds / Mixed Nuts', keywords: ['almonds', 'nuts', 'badam', 'peanuts', 'cashews'], imagenet: ['acorn', 'chestnut'], defaultGrams: 28, unitLabel: '1 small handful (~20 nuts)', kcal100: 579, p100: 21.2, c100: 21.6, f100: 49.9, fib100: 12.5, verdict: 'Nutrient-dense healthy fats — great afternoon snack in measured portions.' },
+    { name: 'Boiled Eggs (Whole)', keywords: ['boiled egg', 'boiled eggs', 'egg', 'eggs', 'anda'], imagenet: ['eggnog'], hue: 'light', defaultGrams: 50, unitLabel: '1 large egg', kcal100: 155, p100: 12.6, c100: 1.1, f100: 10.6, fib100: 0, verdict: 'Gold-standard whole protein and vitamins — 1 egg is ~78 kcal & 6.3g protein.' },
+    { name: 'Egg Whites (Cooked)', keywords: ['egg white', 'egg whites', 'whites'], imagenet: [], hue: 'light', defaultGrams: 100, unitLabel: '3 large egg whites', kcal100: 52, p100: 10.9, c100: 0.7, f100: 0.2, fib100: 0, verdict: 'Virtually pure lean protein — ideal for cutting fat while preserving muscle.' },
+    { name: 'Omelette (Whole Eggs)', keywords: ['omelette', 'omelet', 'scrambled eggs', 'egg bhurji'], imagenet: [], hue: 'golden', defaultGrams: 140, unitLabel: '2-egg omelette', kcal100: 154, p100: 10.6, c100: 1.6, f100: 11.8, fib100: 0.3, verdict: 'Quick, filling high-protein breakfast — use minimal oil/butter.' },
+    { name: 'Whey Protein Scoop', keywords: ['whey', 'protein shake', 'whey protein', 'protein powder', 'scoop'], imagenet: ['milk can', 'pitcher'], hue: 'dark', defaultGrams: 33, unitLabel: '1 standard scoop', kcal100: 378, p100: 73.0, c100: 9.0, f100: 5.5, fib100: 1.0, verdict: 'Fast, convenient 24g protein boost after workouts or between meals.' },
+    { name: 'Oats (Rolled Dry)', keywords: ['oats', 'oatmeal', 'porridge'], imagenet: [], hue: 'golden', defaultGrams: 50, unitLabel: '1/2 cup dry oats', kcal100: 389, p100: 16.9, c100: 66.3, f100: 6.9, fib100: 10.6, verdict: 'High-fiber slow carbs — great with whey protein, milk, or eggs.' },
+    { name: 'Oats & Whey Protein Bowl', keywords: ['oats whey', 'protein oats', 'proats'], imagenet: [], hue: 'golden', defaultGrams: 260, unitLabel: '50g oats + 1 scoop whey + banana', kcal100: 158, p100: 13.1, c100: 20.0, f100: 2.7, fib100: 3.1, verdict: 'Balanced muscle-building breakfast keeping you full for hours.' },
+    { name: 'Grilled Fish / Salmon', keywords: ['fish', 'salmon', 'fish curry', 'grilled fish', 'tuna'], imagenet: ['barracouta', 'coho', 'eel', 'sturgeon'], hue: 'warm', defaultGrams: 150, unitLabel: '1 fillet', kcal100: 185, p100: 22.5, c100: 0, f100: 10.2, fib100: 0, verdict: 'Rich in lean protein and heart-healthy Omega-3 fatty acids.' },
+    { name: 'Curd / Greek Yogurt', keywords: ['curd', 'dahi', 'yogurt', 'greek yogurt'], imagenet: [], hue: 'light', defaultGrams: 200, unitLabel: '1 bowl', kcal100: 78, p100: 6.5, c100: 4.5, f100: 3.5, fib100: 0, verdict: 'Gut-friendly probiotic dairy — great snack or high-protein side.' },
+    { name: 'Milk (Toned)', keywords: ['milk', 'toned milk'], imagenet: [], hue: 'light', defaultGrams: 250, unitLabel: '1 glass (250ml)', kcal100: 58, p100: 3.1, c100: 4.8, f100: 3.0, fib100: 0, verdict: 'Good calcium and protein base for oats or post-workout shakes.' },
+    { name: 'Peanut Butter', keywords: ['peanut butter', 'pb'], imagenet: [], hue: 'golden', defaultGrams: 16, unitLabel: '1 tablespoon', kcal100: 588, p100: 25.0, c100: 20.0, f100: 50.0, fib100: 6.0, verdict: 'Healthy fats and calories — measure with a spoon since it adds up fast.' },
+    { name: 'Almonds / Mixed Nuts', keywords: ['almonds', 'nuts', 'badam', 'peanuts', 'cashews'], imagenet: ['acorn', 'chestnut'], hue: 'golden', defaultGrams: 28, unitLabel: '1 small handful (~20 nuts)', kcal100: 579, p100: 21.2, c100: 21.6, f100: 49.9, fib100: 12.5, verdict: 'Nutrient-dense healthy fats — great afternoon snack in measured portions.' },
 
-    // --- Fruits & Vegetables (MobileNet Recognizes These with ~90–98% Accuracy!) ---
-    { name: 'Banana', keywords: ['banana', 'kela'], imagenet: ['banana'], defaultGrams: 118, unitLabel: '1 medium banana', kcal100: 89, p100: 1.1, c100: 22.8, f100: 0.3, fib100: 2.6, verdict: 'Fast natural energy and potassium — perfect 30 mins before training.' },
-    { name: 'Apple', keywords: ['apple', 'seb'], imagenet: ['granny smith', 'apple'], defaultGrams: 182, unitLabel: '1 medium apple', kcal100: 52, p100: 0.3, c100: 13.8, f100: 0.2, fib100: 2.4, verdict: 'Crisp, low-calorie, high-fiber fruit that helps curb sweet cravings.' },
-    { name: 'Orange', keywords: ['orange', 'santra'], imagenet: ['orange', 'lemon'], defaultGrams: 140, unitLabel: '1 medium orange', kcal100: 47, p100: 0.9, c100: 11.8, f100: 0.1, fib100: 2.4, verdict: 'Refreshing Vitamin C boost with under 70 calories.' },
-    { name: 'Strawberries / Mixed Berries', keywords: ['strawberry', 'strawberries', 'berries'], imagenet: ['strawberry'], defaultGrams: 150, unitLabel: '1 cup', kcal100: 32, p100: 0.7, c100: 7.7, f100: 0.3, fib100: 2.0, verdict: 'Ultra-low-calorie antioxidant fruit — great on oats or curd.' },
-    { name: 'Pineapple', keywords: ['pineapple'], imagenet: ['pineapple'], defaultGrams: 165, unitLabel: '1 cup chunks', kcal100: 50, p100: 0.5, c100: 13.1, f100: 0.1, fib100: 1.4, verdict: 'Hydrating tropical fruit with digestive bromelain enzymes.' },
-    { name: 'Pomegranate', keywords: ['pomegranate', 'anaar'], imagenet: ['pomegranate', 'fig'], defaultGrams: 150, unitLabel: '1 cup seeds', kcal100: 83, p100: 1.7, c100: 18.7, f100: 1.2, fib100: 4.0, verdict: 'Rich in antioxidants and blood-flow boosting nitrates.' },
-    { name: 'Broccoli (Steamed)', keywords: ['broccoli'], imagenet: ['broccoli'], defaultGrams: 150, unitLabel: '1.5 cups', kcal100: 35, p100: 2.4, c100: 7.2, f100: 0.4, fib100: 3.3, verdict: 'High-volume fat-loss green packed with fiber and micronutrients.' },
-    { name: 'Cauliflower / Gobi', keywords: ['cauliflower', 'gobi'], imagenet: ['cauliflower', 'head cabbage'], defaultGrams: 150, unitLabel: '1.5 cups', kcal100: 25, p100: 1.9, c100: 5.0, f100: 0.3, fib100: 2.0, verdict: 'Very low-calorie veggie — great volume booster for fat loss.' },
-    { name: 'Fresh Green Salad / Cucumber', keywords: ['salad', 'cucumber', 'veggies', 'green salad'], imagenet: ['cucumber', 'zucchini', 'bell pepper', 'guacamole', 'artichoke'], defaultGrams: 220, unitLabel: '1 large bowl', kcal100: 42, p100: 2.2, c100: 6.5, f100: 1.0, fib100: 2.8, verdict: 'High-volume, low-calorie crunch — add grilled chicken, tofu, or eggs to make a meal.' },
-    { name: 'Sweet Corn / Boiled Corn', keywords: ['corn', 'sweet corn'], imagenet: ['corn', 'ear'], defaultGrams: 150, unitLabel: '1 cup kernels', kcal100: 96, p100: 3.4, c100: 21.0, f100: 1.5, fib100: 2.4, verdict: 'Tasty complex carb snack — skip heavy butter when cutting.' },
-    { name: 'Mushrooms (Cooked)', keywords: ['mushroom', 'mushrooms'], imagenet: ['mushroom', 'agaric', 'bolete'], defaultGrams: 150, unitLabel: '1 cup sautéed', kcal100: 28, p100: 2.2, c100: 5.3, f100: 0.5, fib100: 2.2, verdict: 'Super low-calorie savory add-in for omelettes, bowls, and curries.' },
+    // --- Fruits & Vegetables (MobileNet Recognizes These with ~90–98% Accuracy) ---
+    { name: 'Banana', keywords: ['banana', 'kela'], imagenet: ['banana'], hue: 'golden', defaultGrams: 118, unitLabel: '1 medium banana', kcal100: 89, p100: 1.1, c100: 22.8, f100: 0.3, fib100: 2.6, verdict: 'Fast natural energy and potassium — perfect 30 mins before training.' },
+    { name: 'Apple', keywords: ['apple', 'seb'], imagenet: ['granny smith', 'apple'], hue: 'green', defaultGrams: 182, unitLabel: '1 medium apple', kcal100: 52, p100: 0.3, c100: 13.8, f100: 0.2, fib100: 2.4, verdict: 'Crisp, low-calorie, high-fiber fruit that helps curb sweet cravings.' },
+    { name: 'Orange', keywords: ['orange', 'santra'], imagenet: ['orange', 'lemon'], hue: 'warm', defaultGrams: 140, unitLabel: '1 medium orange', kcal100: 47, p100: 0.9, c100: 11.8, f100: 0.1, fib100: 2.4, verdict: 'Refreshing Vitamin C boost with under 70 calories.' },
+    { name: 'Strawberries / Mixed Berries', keywords: ['strawberry', 'strawberries', 'berries'], imagenet: ['strawberry'], hue: 'warm', defaultGrams: 150, unitLabel: '1 cup', kcal100: 32, p100: 0.7, c100: 7.7, f100: 0.3, fib100: 2.0, verdict: 'Ultra-low-calorie antioxidant fruit — great on oats or curd.' },
+    { name: 'Pineapple', keywords: ['pineapple'], imagenet: ['pineapple'], hue: 'golden', defaultGrams: 165, unitLabel: '1 cup chunks', kcal100: 50, p100: 0.5, c100: 13.1, f100: 0.1, fib100: 1.4, verdict: 'Hydrating tropical fruit with digestive bromelain enzymes.' },
+    { name: 'Pomegranate', keywords: ['pomegranate', 'anaar'], imagenet: ['pomegranate', 'fig', 'custard apple', 'jackfruit'], hue: 'warm', defaultGrams: 150, unitLabel: '1 cup seeds', kcal100: 83, p100: 1.7, c100: 18.7, f100: 1.2, fib100: 4.0, verdict: 'Rich in antioxidants and blood-flow boosting nitrates.' },
+    { name: 'Broccoli (Steamed)', keywords: ['broccoli'], imagenet: ['broccoli'], hue: 'green', defaultGrams: 150, unitLabel: '1.5 cups', kcal100: 35, p100: 2.4, c100: 7.2, f100: 0.4, fib100: 3.3, verdict: 'High-volume fat-loss green packed with fiber and micronutrients.' },
+    { name: 'Cauliflower / Gobi', keywords: ['cauliflower', 'gobi'], imagenet: ['cauliflower', 'head cabbage'], hue: 'light', defaultGrams: 150, unitLabel: '1.5 cups', kcal100: 25, p100: 1.9, c100: 5.0, f100: 0.3, fib100: 2.0, verdict: 'Very low-calorie veggie — great volume booster for fat loss.' },
+    { name: 'Fresh Green Salad / Cucumber', keywords: ['salad', 'cucumber', 'veggies', 'green salad'], imagenet: ['cucumber', 'zucchini', 'bell pepper', 'guacamole', 'artichoke', 'cardoon'], hue: 'green', defaultGrams: 220, unitLabel: '1 large bowl', kcal100: 42, p100: 2.2, c100: 6.5, f100: 1.0, fib100: 2.8, verdict: 'High-volume, low-calorie crunch — add grilled chicken, tofu, or eggs to make a meal.' },
+    { name: 'Sweet Corn / Boiled Corn', keywords: ['corn', 'sweet corn'], imagenet: ['corn', 'ear'], hue: 'golden', defaultGrams: 150, unitLabel: '1 cup kernels', kcal100: 96, p100: 3.4, c100: 21.0, f100: 1.5, fib100: 2.4, verdict: 'Tasty complex carb snack — skip heavy butter when cutting.' },
+    { name: 'Mushrooms (Cooked)', keywords: ['mushroom', 'mushrooms'], imagenet: ['mushroom', 'agaric', 'bolete'], hue: 'dark', defaultGrams: 150, unitLabel: '1 cup sautéed', kcal100: 28, p100: 2.2, c100: 5.3, f100: 0.5, fib100: 2.2, verdict: 'Super low-calorie savory add-in for omelettes, bowls, and curries.' },
 
-    // --- Global & Popular Foods (MobileNet Recognizes These with ~85–97% Accuracy!) ---
-    { name: 'Cheese Pizza', keywords: ['pizza', 'pepperoni pizza', 'cheese pizza'], imagenet: ['pizza'], defaultGrams: 214, unitLabel: '2 medium slices', kcal100: 266, p100: 11.4, c100: 33.0, f100: 10.1, fib100: 2.3, verdict: 'Fine as an occasional meal — balance your day with lean protein and extra steps.' },
-    { name: 'Burger / Cheeseburger', keywords: ['burger', 'cheeseburger', 'hamburger', 'chicken burger'], imagenet: ['cheeseburger', 'hamburger'], defaultGrams: 220, unitLabel: '1 regular burger', kcal100: 254, p100: 13.5, c100: 24.0, f100: 11.8, fib100: 1.5, verdict: 'Higher in calories and fats — swap fries for a salad or grilled protein option.' },
-    { name: 'Wrap / Burrito / Roll', keywords: ['burrito', 'wrap', 'roll', 'kathi roll', 'shawarma'], imagenet: ['burrito', 'hotdog'], defaultGrams: 260, unitLabel: '1 full wrap', kcal100: 195, p100: 10.2, c100: 24.5, f100: 6.4, fib100: 3.2, verdict: 'Convenient on-the-go meal — ask for extra chicken/paneer and light mayo.' },
-    { name: 'Pasta / Carbonara / Noodles', keywords: ['pasta', 'spaghetti', 'noodles', 'carbonara', 'macaroni'], imagenet: ['carbonara', 'spaghetti'], defaultGrams: 250, unitLabel: '1 bowl', kcal100: 162, p100: 6.2, c100: 24.0, f100: 4.8, fib100: 1.8, verdict: 'Carb-focused dish — add grilled chicken or veggies to improve protein balance.' },
-    { name: 'Whole Wheat Bread / Bagel / Toast', keywords: ['bread', 'toast', 'sandwich', 'bagel', 'bun'], imagenet: ['french loaf', 'bagel', 'pretzel', 'bakery'], defaultGrams: 70, unitLabel: '2 slices', kcal100: 252, p100: 11.5, c100: 43.0, f100: 3.5, fib100: 6.2, verdict: 'Handy carb base — top with eggs, paneer, or peanut butter.' },
-    { name: 'Pancakes / Waffles', keywords: ['pancake', 'pancakes', 'waffle', 'waffles'], imagenet: ['waffle'], defaultGrams: 150, unitLabel: '2 medium pieces', kcal100: 227, p100: 6.4, c100: 28.3, f100: 9.7, fib100: 1.5, verdict: 'Sweet carb breakfast — try adding whey protein to the batter for a fitness version.' },
-    { name: 'Mashed / Boiled Potato', keywords: ['potato', 'potatoes', 'aloo', 'mashed potato'], imagenet: ['mashed potato'], defaultGrams: 200, unitLabel: '1 medium serving', kcal100: 88, p100: 2.0, c100: 19.5, f100: 0.2, fib100: 2.1, verdict: 'One of the most filling carb sources on earth when boiled or air-fried!' },
-    { name: 'Ice Cream / Dessert', keywords: ['ice cream', 'dessert', 'cake', 'chocolate', 'sweet'], imagenet: ['ice cream', 'chocolate sauce', 'trifle'], defaultGrams: 120, unitLabel: '1 scoop / serving', kcal100: 207, p100: 3.5, c100: 24.0, f100: 11.0, fib100: 0.7, verdict: 'Occasional sweet treat — keep portions mindful so you stay on track.' },
-    { name: 'Black Coffee / Espresso', keywords: ['coffee', 'espresso', 'black coffee', 'americano'], imagenet: ['espresso'], defaultGrams: 200, unitLabel: '1 cup (no sugar)', kcal100: 2, p100: 0.2, c100: 0, f100: 0, fib100: 0, verdict: 'Near-zero calorie pre-workout energy and focus booster.' },
-    { name: 'Protein Salad Bowl', keywords: ['protein salad', 'chicken salad', 'tofu salad'], imagenet: [], defaultGrams: 320, unitLabel: '1 large bowl', kcal100: 106, p100: 10.0, c100: 6.9, f100: 3.8, fib100: 2.8, verdict: 'Filling, low-calorie fat-loss meal packed with lean protein and fiber.' }
+    // --- Global & Popular Foods (MobileNet Recognizes These with ~85–97% Accuracy) ---
+    { name: 'Cheese Pizza', keywords: ['pizza', 'pepperoni pizza', 'cheese pizza'], imagenet: ['pizza'], hue: 'warm', defaultGrams: 214, unitLabel: '2 medium slices', kcal100: 266, p100: 11.4, c100: 33.0, f100: 10.1, fib100: 2.3, verdict: 'Fine as an occasional meal — balance your day with lean protein and extra steps.' },
+    { name: 'Burger / Cheeseburger', keywords: ['burger', 'cheeseburger', 'hamburger', 'chicken burger'], imagenet: ['cheeseburger', 'hamburger'], hue: 'golden', defaultGrams: 220, unitLabel: '1 regular burger', kcal100: 254, p100: 13.5, c100: 24.0, f100: 11.8, fib100: 1.5, verdict: 'Higher in calories and fats — swap fries for a salad or grilled protein option.' },
+    { name: 'Wrap / Burrito / Roll', keywords: ['burrito', 'wrap', 'roll', 'kathi roll', 'shawarma'], imagenet: ['burrito', 'hotdog'], hue: 'golden', defaultGrams: 260, unitLabel: '1 full wrap', kcal100: 195, p100: 10.2, c100: 24.5, f100: 6.4, fib100: 3.2, verdict: 'Convenient on-the-go meal — ask for extra chicken/paneer and light mayo.' },
+    { name: 'Pasta / Carbonara / Noodles', keywords: ['pasta', 'spaghetti', 'noodles', 'carbonara', 'macaroni'], imagenet: ['carbonara', 'spaghetti'], hue: 'golden', defaultGrams: 250, unitLabel: '1 bowl', kcal100: 162, p100: 6.2, c100: 24.0, f100: 4.8, fib100: 1.8, verdict: 'Carb-focused dish — add grilled chicken or veggies to improve protein balance.' },
+    { name: 'Whole Wheat Bread / Bagel / Toast', keywords: ['bread', 'toast', 'sandwich', 'bagel', 'bun'], imagenet: ['french loaf', 'bagel', 'pretzel', 'bakery'], hue: 'golden', defaultGrams: 70, unitLabel: '2 slices', kcal100: 252, p100: 11.5, c100: 43.0, f100: 3.5, fib100: 6.2, verdict: 'Handy carb base — top with eggs, paneer, or peanut butter.' },
+    { name: 'Pancakes / Waffles', keywords: ['pancake', 'pancakes', 'waffle', 'waffles'], imagenet: ['waffle'], hue: 'golden', defaultGrams: 150, unitLabel: '2 medium pieces', kcal100: 227, p100: 6.4, c100: 28.3, f100: 9.7, fib100: 1.5, verdict: 'Sweet carb breakfast — try adding whey protein to the batter for a fitness version.' },
+    { name: 'Mashed / Boiled Potato', keywords: ['potato', 'potatoes', 'aloo', 'mashed potato'], imagenet: ['mashed potato', 'spaghetti squash', 'butternut squash', 'acorn squash'], hue: 'light', defaultGrams: 200, unitLabel: '1 medium serving', kcal100: 88, p100: 2.0, c100: 19.5, f100: 0.2, fib100: 2.1, verdict: 'One of the most filling carb sources on earth when boiled or air-fried!' },
+    { name: 'Ice Cream / Dessert', keywords: ['ice cream', 'dessert', 'cake', 'chocolate', 'sweet'], imagenet: ['ice cream', 'chocolate sauce', 'trifle'], hue: 'dark', defaultGrams: 120, unitLabel: '1 scoop / serving', kcal100: 207, p100: 3.5, c100: 24.0, f100: 11.0, fib100: 0.7, verdict: 'Occasional sweet treat — keep portions mindful so you stay on track.' },
+    { name: 'Black Coffee / Espresso', keywords: ['coffee', 'espresso', 'black coffee', 'americano'], imagenet: ['espresso', 'coffee mug'], hue: 'dark', defaultGrams: 200, unitLabel: '1 cup (no sugar)', kcal100: 2, p100: 0.2, c100: 0, f100: 0, fib100: 0, verdict: 'Near-zero calorie pre-workout energy and focus booster.' },
+    { name: 'Protein Salad Bowl', keywords: ['protein salad', 'chicken salad', 'tofu salad'], imagenet: [], hue: 'green', defaultGrams: 320, unitLabel: '1 large bowl', kcal100: 106, p100: 10.0, c100: 6.9, f100: 3.8, fib100: 2.8, verdict: 'Filling, low-calorie fat-loss meal packed with lean protein and fiber.' }
   ];
 
-  /* Plated / Tableware ImageNet classes that confirm a real meal plate without forcing a wrong single fruit/fast-food guess */
   const TABLEWARE_HINTS = [
     'plate', 'soup bowl', 'mixing bowl', 'hot pot', 'wok', 'frying pan', 'caldron',
-    'consomme', 'potpie', 'meat loaf', 'trifle', 'dining table', 'wooden spoon',
+    'dutch oven', 'consomme', 'potpie', 'trifle', 'dining table', 'wooden spoon',
     'ladle', 'tray', 'cup', 'mug', 'menu', 'restaurant', 'bakery', 'grocery'
   ];
 
@@ -87,7 +85,7 @@
   ======================================================================== */
   let activeFood = { ...FOOD_DB[0] };
   let activeGrams = FOOD_DB[0].defaultGrams;
-  let activeCombinedItems = null; // non-null when user entered multi-item text ("200g chicken, 150g rice")
+  let activeCombinedItems = null;
   const mealPlate = [];
 
   let mobileNetModel = null;
@@ -143,11 +141,6 @@
   const plateTotalF = document.getElementById('plateTotalF');
   const clearPlateBtn = document.getElementById('clearPlateBtn');
 
-  const geminiKeyInput = document.getElementById('geminiApiKeyInput');
-  const saveGeminiKeyBtn = document.getElementById('saveGeminiKeyBtn');
-  const geminiKeyStatus = document.getElementById('geminiKeyStatus');
-  const GEMINI_STORAGE_KEY = 'nishant_coaching_gemini_key';
-
   if (!foodDropzone || !foodResultCal) return;
 
   function toast(msg) {
@@ -168,13 +161,12 @@
   }
 
   /* ========================================================================
-     3. RENDER CURRENT NUTRITION OUTPUT (SINGLE ITEM OR MULTI-ITEM)
+     3. RENDER NUTRITION OUTPUT
   ======================================================================== */
   function renderResult(modeLabel) {
     if (foodMatchMode && modeLabel) foodMatchMode.textContent = modeLabel;
 
     if (activeCombinedItems && activeCombinedItems.length > 0) {
-      // Multi-item parsed meal
       if (gramControlBox) gramControlBox.hidden = true;
       if (parsedBreakdown && parsedBreakdownList) {
         parsedBreakdown.hidden = false;
@@ -219,7 +211,6 @@
       return;
     }
 
-    // Single food item with exact gram control
     if (gramControlBox) gramControlBox.hidden = false;
     if (parsedBreakdown) parsedBreakdown.hidden = true;
 
@@ -263,7 +254,7 @@
     if (found) selectFood(found, found.defaultGrams, modeLabel);
   }
 
-  /* Gram Slider, Gram Input & Serving Multiplier Controls */
+  /* Gram Slider, Gram Input & Serving Multipliers */
   if (foodGramsSlider) {
     foodGramsSlider.addEventListener('input', () => {
       activeCombinedItems = null;
@@ -298,7 +289,7 @@
   }
 
   /* ========================================================================
-     4. GRAM-AWARE MULTI-ITEM TEXT PARSER ("200g chicken breast, 150g rice, 2 roti")
+     4. GRAM-AWARE MULTI-ITEM TEXT PARSER
   ======================================================================== */
   function findBestFoodMatch(query) {
     const q = query.toLowerCase().trim();
@@ -337,7 +328,6 @@
     const parsedEntries = [];
 
     segments.forEach((seg) => {
-      // Detect explicit gram/ml/kg weight first (e.g. "200g chicken breast", "chicken 150 gm", "250ml milk")
       const gramMatch = seg.match(/(\d+(?:\.\d+)?)\s*(g|gm|gms|grams?|ml|kg)\b/i);
       let explicitGrams = null;
       let cleanText = seg;
@@ -349,7 +339,6 @@
         cleanText = seg.replace(gramMatch[0], '').trim();
       }
 
-      // Detect leading count (e.g. "3 boiled eggs", "2 roti", "1.5 scoop whey")
       let countQty = 1;
       if (explicitGrams === null) {
         const qtyMatch = cleanText.match(/^(\d+(?:\.\d+)?)\s*(x|pcs?|pieces?|slices?|scoops?|bowls?|cups?|plates?|tbsp|medium|large)?\b/i);
@@ -361,9 +350,10 @@
 
       const matched = findBestFoodMatch(cleanText || seg);
       if (matched) {
-        const grams = explicitGrams !== null
-          ? Math.min(Math.max(explicitGrams, 5), 2500)
-          : Math.round(matched.defaultGrams * countQty);
+        const grams =
+          explicitGrams !== null
+            ? Math.min(Math.max(explicitGrams, 5), 2500)
+            : Math.round(matched.defaultGrams * countQty);
 
         const displayLabel =
           explicitGrams !== null
@@ -391,11 +381,11 @@
       const totalKcal = parsedEntries.reduce((a, b) => a + b.macros.kcal, 0);
       toast(`Combined ${parsedEntries.length} items: ${totalKcal} kcal`);
     } else {
-      toast('Dish not in database — try simpler terms like "200g chicken, 150g rice"');
+      toast('Dish not recognized — try "200g chicken, 150g rice" or "2 roti, paneer"');
     }
   }
 
-  /* Quick Meal Chips & Autocomplete Search */
+  /* Quick Meal Chips & Autocomplete */
   document.querySelectorAll('.quick-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       if (detectedSuggestions) detectedSuggestions.hidden = true;
@@ -406,7 +396,6 @@
   if (foodSearchInput && foodAutocomplete) {
     foodSearchInput.addEventListener('input', () => {
       const q = foodSearchInput.value.trim().toLowerCase();
-      // Hide autocomplete if user is typing a comma-separated multi-item expression
       if (q.length < 2 || q.includes(',') || q.includes('+')) {
         foodAutocomplete.hidden = true;
         return;
@@ -428,7 +417,7 @@
         .map((m) => {
           const std = calcItemMacros(m, m.defaultGrams);
           return `<button type="button" class="autocomplete-item" data-food="${m.name.replace(/"/g, '&quot;')}">
-            <strong>${m.name} <small style="color:#8B929B;font-weight:400">(${m.defaultGrams}g)</small></strong>
+            <strong>${m.name} <small class="ac-grams">(${m.defaultGrams}g)</small></strong>
             <span>${std.kcal} kcal &bull; ${Math.round(std.p)}g P</span>
           </button>`;
         })
@@ -467,7 +456,8 @@
   }
 
   /* ========================================================================
-     5. ON-DEVICE TENSORFLOW.JS + MOBILENET V2 REAL FOOD RECOGNITION
+     5. MULTI-CROP TENSORFLOW.JS + MOBILENET V2 ENSEMBLE RECOGNITION
+        Runs inference on BOTH Full Image + 70% Center Plate Crop & merges scores!
   ======================================================================== */
   function loadScriptOnce(src) {
     return new Promise((resolve, reject) => {
@@ -500,33 +490,84 @@
     return mobileNetPromise;
   }
 
-  /* Normalize any uploaded image (even huge 12MP phone photos) onto a clean canvas */
-  function drawNormalizedCanvas(imgEl, maxDim = 512) {
+  function makeCanvasViews(imgEl) {
     const w = imgEl.naturalWidth || imgEl.width || 300;
     const h = imgEl.naturalHeight || imgEl.height || 300;
-    const scale = Math.min(maxDim / Math.max(w, h), 1);
-    const cw = Math.max(1, Math.round(w * scale));
-    const ch = Math.max(1, Math.round(h * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(imgEl, 0, 0, cw, ch);
-    return canvas;
+
+    // View 1: Full Frame (normalized to max 384px)
+    const scale = Math.min(384 / Math.max(w, h), 1);
+    const fullCanvas = document.createElement('canvas');
+    fullCanvas.width = Math.max(1, Math.round(w * scale));
+    fullCanvas.height = Math.max(1, Math.round(h * scale));
+    fullCanvas.getContext('2d').drawImage(imgEl, 0, 0, fullCanvas.width, fullCanvas.height);
+
+    // View 2: 70% Center Plate Crop (eliminates table/background noise!)
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = 256;
+    cropCanvas.height = 256;
+    const cropSize = Math.min(w, h) * 0.72;
+    const sx = (w - cropSize) * 0.5;
+    const sy = (h - cropSize) * 0.5;
+    cropCanvas.getContext('2d').drawImage(imgEl, sx, sy, cropSize, cropSize, 0, 0, 256, 256);
+
+    return { fullCanvas, cropCanvas };
+  }
+
+  /* Analyze center-plate hue ONLY as tie-breaker when MobileNet confirms a plated meal */
+  function getCenterPlateHue(cropCanvas) {
+    try {
+      const ctx = cropCanvas.getContext('2d');
+      const d = ctx.getImageData(48, 48, 160, 160).data;
+      let green = 0, warm = 0, light = 0, dark = 0;
+      const tot = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const lum = (r + g + b) / 3;
+        if (g > r * 1.08 && g > b * 1.1) green++;
+        else if (r > g * 1.12 && r > b * 1.35 && r > 115) warm++;
+        if (lum > 180) light++;
+        if (lum < 70) dark++;
+      }
+      if (green / tot > 0.16) return 'green';
+      if (warm / tot > 0.22) return 'warm';
+      if (light / tot > 0.34) return 'light';
+      if (dark / tot > 0.36) return 'dark';
+      return 'golden';
+    } catch (_) {
+      return 'golden';
+    }
+  }
+
+  /* Fuse Full-Frame (45%) + Center-Crop (55%) Predictions */
+  function fusePredictions(fullPreds, cropPreds) {
+    const scoreMap = new Map();
+    const ingest = (list, weight) => {
+      list.forEach((p) => {
+        const key = (p.className || '').toLowerCase();
+        const prev = scoreMap.get(key) || { className: p.className, probability: 0 };
+        prev.probability += (p.probability || 0) * weight;
+        scoreMap.set(key, prev);
+      });
+    };
+    ingest(fullPreds, 0.45);
+    ingest(cropPreds, 0.55);
+    return Array.from(scoreMap.values()).sort((a, b) => b.probability - a.probability);
   }
 
   function mapPredictionsToFoods(predictions) {
     const directMatches = [];
     const seen = new Set();
     let sawPlatedMeal = false;
+    let plateLabel = '';
 
     for (let i = 0; i < predictions.length; i++) {
       const pred = predictions[i];
       const label = (pred.className || '').toLowerCase();
       const prob = pred.probability || 0;
 
-      if (TABLEWARE_HINTS.some((hint) => label.includes(hint)) && prob >= 0.08) {
+      if (TABLEWARE_HINTS.some((hint) => label.includes(hint)) && prob >= 0.06) {
         sawPlatedMeal = true;
+        if (!plateLabel) plateLabel = pred.className.split(',')[0];
       }
 
       for (let j = 0; j < FOOD_DB.length; j++) {
@@ -537,7 +578,7 @@
             seen.add(food.name);
             directMatches.push({
               food,
-              confidence: Math.round(prob * 100),
+              confidence: Math.min(99, Math.round(prob * 100)),
               rawLabel: pred.className.split(',')[0]
             });
           }
@@ -545,7 +586,7 @@
       }
     }
 
-    return { directMatches, sawPlatedMeal };
+    return { directMatches, sawPlatedMeal, plateLabel };
   }
 
   function showDetectionPanel({ isWarning, heading, confidenceText, note, items }) {
@@ -596,76 +637,8 @@
     detectedSuggestions.hidden = false;
   }
 
-  /* Optional Live Gemini Vision (gemini-2.5-flash -> fallback gemini-2.0-flash) */
-  if (geminiKeyInput && localStorage.getItem(GEMINI_STORAGE_KEY)) {
-    geminiKeyInput.value = localStorage.getItem(GEMINI_STORAGE_KEY);
-    if (geminiKeyStatus) geminiKeyStatus.textContent = 'Pro Gemini Vision key saved in browser.';
-  }
-
-  if (saveGeminiKeyBtn && geminiKeyInput) {
-    saveGeminiKeyBtn.addEventListener('click', () => {
-      const val = geminiKeyInput.value.trim();
-      if (val) {
-        localStorage.setItem(GEMINI_STORAGE_KEY, val);
-        if (geminiKeyStatus) geminiKeyStatus.textContent = 'Key saved. Meal photos will now use live Gemini Vision AI.';
-        toast('Gemini Vision Pro mode enabled');
-      } else {
-        localStorage.removeItem(GEMINI_STORAGE_KEY);
-        if (geminiKeyStatus) geminiKeyStatus.textContent = 'Key cleared. Using free on-device TensorFlow AI.';
-        toast('Switched back to free on-device AI');
-      }
-    });
-  }
-
-  async function analyzeWithGeminiVision(jpegDataUrl, apiKey) {
-    const base64 = jpegDataUrl.split(',')[1];
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    const prompt =
-      'You are a precision sports nutritionist. Analyze the food visible in this photo. If there is NO food, return {"isFood":false}. If there IS food, identify each visible item and estimate realistic grams, calories, protein, carbs, fats, and fiber. Return ONLY valid JSON: {"isFood":true,"name":"Dish Name","grams":300,"kcal":480,"p":36,"c":50,"f":12,"fib":5,"verdict":"One concise fitness tip"}';
-
-    for (const model of models) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64 } }] }]
-          })
-        }
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const block = txt.match(/\{[\s\S]*\}/);
-      if (!block) continue;
-      const parsed = JSON.parse(block[0]);
-      if (parsed.isFood === false) return { isFood: false };
-      if (typeof parsed.kcal === 'number' && parsed.name) {
-        const g = Math.max(20, Math.round(parsed.grams || 250));
-        const scale100 = 100 / g;
-        return {
-          isFood: true,
-          grams: g,
-          item: {
-            name: String(parsed.name),
-            defaultGrams: g,
-            unitLabel: 'estimated plate',
-            kcal100: parsed.kcal * scale100,
-            p100: (parsed.p || 0) * scale100,
-            c100: (parsed.c || 0) * scale100,
-            f100: (parsed.f || 0) * scale100,
-            fib100: (parsed.fib || 0) * scale100,
-            verdict: String(parsed.verdict || 'AI Vision estimate complete — adjust grams above if needed.')
-          }
-        };
-      }
-    }
-    return null;
-  }
-
   /* Main Photo Scanning Pipeline */
-  async function handleFoodImageFile(file) {
+  function handleFoodImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
       toast('Please choose a valid image file (JPG, PNG, WebP)');
       return;
@@ -681,56 +654,23 @@
       dropzonePreview.hidden = false;
       if (scanLaser) scanLaser.hidden = false;
       if (detectedSuggestions) detectedSuggestions.hidden = true;
-      if (previewScanStatus) previewScanStatus.textContent = 'LOADING AI VISION...';
+      if (previewScanStatus) previewScanStatus.textContent = 'LOADING ON-DEVICE AI...';
 
       foodPreviewImg.onload = async () => {
-        const normCanvas = drawNormalizedCanvas(foodPreviewImg, 512);
-
-        // 1. Optional Pro Gemini Vision Mode
-        const savedKey = localStorage.getItem(GEMINI_STORAGE_KEY);
-        if (savedKey) {
-          if (previewScanStatus) previewScanStatus.textContent = 'GEMINI VISION AI SCANNING...';
-          try {
-            const resizedJpeg = normCanvas.toDataURL('image/jpeg', 0.85);
-            const gRes = await analyzeWithGeminiVision(resizedJpeg, savedKey);
-            if (gRes && gRes.isFood === false) {
-              if (scanLaser) scanLaser.hidden = true;
-              if (previewScanStatus) previewScanStatus.textContent = 'NO FOOD DETECTED';
-              showDetectionPanel({
-                isWarning: true,
-                heading: 'NO FOOD DETECTED IN THIS PHOTO',
-                note: 'Please capture a clear photo of your plate or type your meal in the search bar below.',
-                items: []
-              });
-              return;
-            }
-            if (gRes && gRes.isFood && gRes.item) {
-              if (scanLaser) scanLaser.hidden = true;
-              if (previewScanStatus) previewScanStatus.textContent = 'GEMINI AI MATCH';
-              selectFood(gRes.item, gRes.grams, 'GEMINI VISION AI');
-              showDetectionPanel({
-                isWarning: false,
-                heading: 'LIVE AI VISION RESULT',
-                confidenceText: 'GEMINI AI',
-                note: 'Adjust the gram slider on the right to fine-tune your exact portion weight.',
-                items: []
-              });
-              toast(`AI Detected: ${gRes.item.name}`);
-              return;
-            }
-          } catch (_) {
-            if (geminiKeyStatus) geminiKeyStatus.textContent = 'Gemini key error — fell back to free on-device TensorFlow AI.';
-          }
-        }
-
-        // 2. Free On-Device TensorFlow.js MobileNet v2 Classification
         try {
           const model = await ensureMobileNet();
-          if (previewScanStatus) previewScanStatus.textContent = 'ANALYZING FOOD PIXELS...';
-          const predictions = await model.classify(normCanvas, 5);
+          if (previewScanStatus) previewScanStatus.textContent = 'SCANNING FULL + CENTER PLATE...';
+
+          const { fullCanvas, cropCanvas } = makeCanvasViews(foodPreviewImg);
+          const [fullPreds, cropPreds] = await Promise.all([
+            model.classify(fullCanvas, 5),
+            model.classify(cropCanvas, 5)
+          ]);
+
+          const fused = fusePredictions(fullPreds, cropPreds);
           if (scanLaser) scanLaser.hidden = true;
 
-          const { directMatches, sawPlatedMeal } = mapPredictionsToFoods(predictions);
+          const { directMatches, sawPlatedMeal, plateLabel } = mapPredictionsToFoods(fused);
 
           if (directMatches.length > 0 && directMatches[0].confidence >= 12) {
             const top = directMatches[0];
@@ -743,55 +683,61 @@
 
             showDetectionPanel({
               isWarning: false,
-              heading: 'ON-DEVICE AI RECOGNIZED YOUR FOOD',
-              confidenceText: `${top.confidence}% CONFIDENCE`,
+              heading: `AI RECOGNIZED "${top.rawLabel.toUpperCase()}"`,
+              confidenceText: `${top.confidence}% MATCH`,
               note: 'Fine-tune the exact weight in grams on the right, or tap another match below:',
               items: [...directMatches, ...extraPlates].slice(0, 5)
             });
-            toast(`Detected ${top.food.name} (${top.confidence}% match)`);
+            toast(`Detected ${top.food.name} (${top.confidence}% confidence)`);
             return;
           }
 
           if (sawPlatedMeal) {
             if (previewScanStatus) previewScanStatus.textContent = 'PLATED MEAL DETECTED';
-            const indianPlates = [
+            const centerHue = getCenterPlateHue(cropCanvas);
+            const indianPool = [
               'Grilled Chicken & Rice Bowl',
               'Paneer Bhurji & 2 Roti',
               'Chicken Biryani',
               'Masala Dosa with Sambar',
               'Dal Chawal & Curd',
+              'Protein Salad Bowl',
+              'Idli (Steamed)',
               'South Indian Veg Thali'
             ]
               .map((n) => FOOD_DB.find((f) => f.name === n))
-              .filter(Boolean);
+              .filter(Boolean)
+              .sort((a, b) => (b.hue === centerHue ? 1 : 0) - (a.hue === centerHue ? 1 : 0));
 
             showDetectionPanel({
               isWarning: false,
-              heading: 'PLATED MEAL / BOWL DETECTED',
-              confidenceText: 'SELECT DISH',
-              note: 'Mixed Indian curries & plates look similar visually — tap your dish below or type exact items (e.g. "2 roti, 150g paneer"):',
-              items: indianPlates
+              heading: `PLATED MEAL DETECTED (${(plateLabel || 'BOWL').toUpperCase()})`,
+              confidenceText: 'CONFIRM DISH',
+              note: 'Mixed home/Indian plates can look similar visually — tap your closest dish below or type exact grams (e.g. "150g paneer, 2 roti"):',
+              items: indianPool.slice(0, 5)
             });
-            toast('Plate detected — tap your dish to get exact calories');
+            selectFood(indianPool[0], indianPool[0].defaultGrams, 'PLATED MEAL — CONFIRM DISH');
+            toast('Plated meal detected — confirm dish or adjust grams');
             return;
           }
 
-          // Honest feedback if non-food image uploaded
-          const topRaw = predictions[0]?.className?.split(',')[0] || 'non-food object';
-          if (previewScanStatus) previewScanStatus.textContent = 'UNCLEAR FOOD PHOTO';
+          // Honest non-food feedback
+          const topRaw = fused[0]?.className?.split(',')[0] || 'non-food subject';
+          if (previewScanStatus) previewScanStatus.textContent = 'NO FOOD DETECTED';
           showDetectionPanel({
             isWarning: true,
-            heading: 'NO SPECIFIC FOOD RECOGNIZED',
-            note: `On-device AI saw "${topRaw}". For best accuracy, take a bright top-down photo of your food or type your meal below (e.g. "200g chicken, 150g rice").`,
+            heading: 'NO FOOD CLEARLY DETECTED',
+            note: `On-device AI saw "${topRaw}". Please upload a clear top-down photo of your meal, or type your food & grams below (e.g. "200g chicken, 150g rice").`,
             items: []
           });
-        } catch (err) {
+          toast('No food detected — try a clearer meal photo');
+        } catch (_) {
           if (scanLaser) scanLaser.hidden = true;
           if (previewScanStatus) previewScanStatus.textContent = 'OFFLINE MODE';
           showDetectionPanel({
             isWarning: true,
-            heading: 'AI MODEL COULD NOT LOAD (OFFLINE)',
-            note: 'Type your meal and grams below (e.g. "150g paneer, 2 roti") for exact calories and macros.',
+            heading: 'ON-DEVICE AI UNAVAILABLE OFFLINE',
+            note: 'Type your meal and grams below (e.g. "200g chicken breast, 150g rice") for instant verified calories.',
             items: []
           });
         }
@@ -800,7 +746,7 @@
     reader.readAsDataURL(file);
   }
 
-  /* Bind Camera, File Upload, Drag-and-Drop & Clipboard Paste (Ctrl+V) */
+  /* Bind Camera, File Picker, Drag-and-Drop & Clipboard Paste (Ctrl+V) */
   if (openCameraBtn && foodCameraInput) {
     openCameraBtn.addEventListener('click', () => foodCameraInput.click());
     foodCameraInput.addEventListener('change', (e) => handleFoodImageFile(e.target.files?.[0]));
@@ -946,6 +892,5 @@
     });
   }
 
-  // Initial render
   renderResult('VERIFIED NUTRITION');
 })();

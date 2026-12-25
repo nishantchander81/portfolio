@@ -150,11 +150,23 @@
   }
 
   if (mobileBtn && mobileDrawer) {
-    mobileBtn.addEventListener('click', () => setDrawerOpen(mobileBtn.getAttribute('aria-expanded') !== 'true'));
+    mobileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDrawerOpen(mobileBtn.getAttribute('aria-expanded') !== 'true');
+    });
     mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawerOpen(false)));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') setDrawerOpen(false);
     });
+    window.addEventListener(
+      'resize',
+      () => {
+        if (window.innerWidth > 768 && mobileDrawer.classList.contains('is-open')) {
+          setDrawerOpen(false);
+        }
+      },
+      { passive: true }
+    );
   }
 
   /* 6. Scroll Reveal Observer */

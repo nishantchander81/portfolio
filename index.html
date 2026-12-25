@@ -201,38 +201,38 @@
     <svg class="header-step-line" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 1 L268 1 L292 19 L1440 19" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
     </svg>
+  </header>
 
-    <!-- Mobile Navigation Drawer -->
-    <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-      <div class="mobile-drawer-inner">
-        <div class="mobile-drawer-bio">
-          <div>
-            <strong>Nishant Chander</strong>
-            <span>Fitness Coach &bull; Bangalore &bull; Mr. Karnataka &amp; Mr. Kolar</span>
-          </div>
-          <button type="button" class="theme-toggle-btn" id="mobileThemeToggleBtn" aria-label="Switch Theme">
-            <i data-lucide="sun" class="icon-xs theme-icon-sun"></i>
-            <i data-lucide="moon" class="icon-xs theme-icon-moon"></i>
-          </button>
+  <!-- Mobile Navigation Drawer (Sibling outside fixed backdrop-filter header so it fills 100dvh on mobile browsers) -->
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="mobile-drawer-inner">
+      <div class="mobile-drawer-bio">
+        <div>
+          <strong>Nishant Chander</strong>
+          <span>Fitness Coach &bull; Bangalore &bull; Mr. Karnataka &amp; Mr. Kolar</span>
         </div>
-        <a href="#vision" class="mobile-link">Vision</a>
-        <a href="#programs" class="mobile-link">Coaching &amp; Plans</a>
-        <a href="#tools" class="mobile-link">Free BMI &amp; Food Calorie Tools</a>
-        <a href="#how-it-works" class="mobile-link">How Coaching Works</a>
-        <a href="#faq" class="mobile-link">FAQ</a>
-        <div class="mobile-drawer-actions">
-          <a href="#contact" class="btn-pill-white btn-full">
-            <span>Start Your Transformation</span>
-            <i data-lucide="chevron-right" class="icon-xs"></i>
-          </a>
-          <a href="https://wa.me/917892897133?text=Hi%20Nishant!%20I%27m%20interested%20in%20Online%20Fitness%20Coaching." target="_blank" rel="noopener noreferrer" class="btn-outline-pill btn-full">
-            <i data-lucide="message-circle" class="icon-xs"></i>
-            <span>Chat on WhatsApp</span>
-          </a>
-        </div>
+        <button type="button" class="theme-toggle-btn" id="mobileThemeToggleBtn" aria-label="Switch Theme">
+          <i data-lucide="sun" class="icon-xs theme-icon-sun"></i>
+          <i data-lucide="moon" class="icon-xs theme-icon-moon"></i>
+        </button>
+      </div>
+      <a href="#vision" class="mobile-link">Vision</a>
+      <a href="#programs" class="mobile-link">Coaching &amp; Plans</a>
+      <a href="#tools" class="mobile-link">Free BMI &amp; Food Calorie Tools</a>
+      <a href="#how-it-works" class="mobile-link">How Coaching Works</a>
+      <a href="#faq" class="mobile-link">FAQ</a>
+      <div class="mobile-drawer-actions">
+        <a href="#contact" class="btn-pill-white btn-full">
+          <span>Start Your Transformation</span>
+          <i data-lucide="chevron-right" class="icon-xs"></i>
+        </a>
+        <a href="https://wa.me/917892897133?text=Hi%20Nishant!%20I%27m%20interested%20in%20Online%20Fitness%20Coaching." target="_blank" rel="noopener noreferrer" class="btn-outline-pill btn-full">
+          <i data-lucide="message-circle" class="icon-xs"></i>
+          <span>Chat on WhatsApp</span>
+        </a>
       </div>
     </div>
-  </header>
+  </nav>
 
   <main>
     <!-- ======================================================

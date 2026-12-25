@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nishant Chander — Fitness Coach in Bangalore | Online Coaching, Custom Workout &amp; Diet</title>
-  <meta name="description" content="Get fit with Nishant Chander — Fitness Coach in Bangalore, Mr. Karnataka &amp; Mr. Kolar (Men's Physique). 1-on-1 Online Fitness Coaching, Custom Workout &amp; Diet Plans for fat loss and muscle gain, free BMI Calculator &amp; Food Calorie Scanner." />
+  <meta name="description" content="Get fit with Nishant Chander — Fitness Coach in Bangalore, Mr. Karnataka &amp; Mr. Kolar (Men's Physique). 1-on-1 Online Fitness Coaching, Custom Workout &amp; Diet Plans for fat loss and muscle gain, free BMI Calculator &amp; Food Calorie Calculator." />
   <meta name="keywords" content="Nishant Chander, Fitness Coach Bangalore, Online Fitness Coach Bangalore, Personal Trainer Bangalore, Online Weight Loss Coach India, Muscle Gain Coach India, Custom Workout and Diet Plan, Mr Karnataka Men's Physique, Mr Kolar Men's Physique, BMI Calculator, Food Calorie Checker" />
   <meta name="author" content="Nishant Chander" />
   <meta name="robots" content="index, follow" />
@@ -107,12 +107,12 @@
         },
         {
           "@type": "WebApplication",
-          "name": "Nishant Chander Free BMI & Food Photo Calorie Calculator",
+          "name": "Nishant Chander Free BMI & Food Calorie Calculator",
           "url": "https://nishantchander81.github.io/portfolio/#tools",
           "applicationCategory": "HealthApplication",
           "operatingSystem": "Web",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-          "description": "Free on-device AI Food Photo Calorie Scanner, Indian & global meal calorie estimator, BMI Calculator, and Daily Calorie & Protein Calculator."
+          "description": "Free Indian & everyday meal calorie calculator with exact gram precision, BMI Calculator, and Daily Calorie & Protein Calculator."
         },
         {
           "@type": "FAQPage",
@@ -637,7 +637,7 @@
           <a href="#tools" class="bento-card bento-card--tool-preview reveal reveal-delay-1" data-jump-tool="food">
             <span class="card-kicker">FREE NUTRITION TOOL</span>
             <h3 class="display-mono-word">CALORIE</h3>
-            <p>Snap a photo of your food or type your meal to see calories &amp; protein right away.</p>
+            <p>Search or type your everyday Indian &amp; fitness meals to see exact calories &amp; protein right away.</p>
             <span class="btn-outline-pill">
               <span>Check Food Calories</span>
               <i data-lucide="chevron-right" class="icon-xs"></i>
@@ -648,7 +648,7 @@
     </section>
 
     <!-- ======================================================
-         5. FREE FITNESS & NUTRITION TOOLS (FOOD PHOTO CALORIES + BMI + DAILY CALORIES)
+         5. FREE FITNESS & NUTRITION TOOLS (FOOD CALORIES + BMI + DAILY CALORIES)
     ====================================================== -->
     <section class="tools-section" id="tools">
       <div class="container">
@@ -659,13 +659,13 @@
             <span class="muted">Know your numbers &amp; meals.</span>
           </h2>
           <p class="eco-sub">
-            Snap a meal photo to check calories, find your BMI, or see how much protein &amp; calories you need each day &mdash; then share your numbers with Nishant in one tap.
+            Search your meals to check calories &amp; protein, find your BMI, or see how much protein &amp; calories you need each day &mdash; then share your numbers with Nishant in one tap.
           </p>
 
           <div class="tool-switcher" role="tablist" aria-label="Free Fitness Tools">
             <button class="tool-tab is-active" data-tool="food" role="tab" aria-selected="true" aria-controls="panel-food">
-              <i data-lucide="camera" class="icon-xs"></i>
-              <span>Food Calorie Scanner</span>
+              <i data-lucide="utensils" class="icon-xs"></i>
+              <span>Food Calorie Calculator</span>
             </button>
             <button class="tool-tab" data-tool="bmi" role="tab" aria-selected="false" aria-controls="panel-bmi">
               <i data-lucide="scale" class="icon-xs"></i>
@@ -678,74 +678,50 @@
           </div>
         </div>
 
-        <!-- ========== TOOL 1: FOOD PHOTO CAPTURE & CALORIE CHECKER ========== -->
+        <!-- ========== TOOL 1: FOOD & MEAL CALORIE CALCULATOR (TEXT + SEARCH) ========== -->
         <div class="tool-panel is-active" id="panel-food" role="tabpanel">
           <div class="dark-tool-card">
             <div class="food-grid">
               <div class="food-col-left">
                 <div class="tool-head">
-                  <span class="card-kicker">ON-DEVICE AI VISION + GRAM-ACCURATE NUTRITION DB</span>
-                  <h3>Food Photo &amp; Meal Calorie Scanner</h3>
-                  <p>Snap or upload a meal photo for real AI food recognition, or type exact grams &amp; dishes (e.g. &ldquo;200g chicken breast, 150g rice&rdquo;) for precise calories and macros.</p>
-                </div>
-
-                <div class="food-dropzone" id="foodDropzone">
-                  <input type="file" id="foodImageInput" accept="image/*" capture="environment" hidden />
-                  <input type="file" id="foodUploadInput" accept="image/*" hidden />
-
-                  <div class="dropzone-empty" id="dropzoneEmpty">
-                    <div class="dropzone-icon">
-                      <i data-lucide="camera" class="icon-md"></i>
-                    </div>
-                    <p class="dropzone-title">Snap, Upload, or Paste (Ctrl+V) Your Meal Photo</p>
-                    <p class="dropzone-sub">Powered by on-device TensorFlow AI &bull; Works 100% free &amp; private in your browser</p>
-                    <div class="dropzone-actions">
-                      <button type="button" class="btn-pill-white btn-pill-sm" id="openCameraBtn">
-                        <i data-lucide="camera" class="icon-xs"></i>
-                        <span>Capture Photo</span>
-                      </button>
-                      <button type="button" class="btn-outline-pill" id="openUploadBtn">
-                        <i data-lucide="upload" class="icon-xs"></i>
-                        <span>Upload Image</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="dropzone-preview" id="dropzonePreview" hidden>
-                    <img id="foodPreviewImg" src="" alt="Captured food meal preview" />
-                    <div class="scan-laser" id="scanLaser" hidden></div>
-                    <span class="preview-badge mono" id="previewScanStatus">ANALYZING IMAGE...</span>
-                    <button type="button" class="preview-clear-btn" id="clearFoodImgBtn" aria-label="Remove meal image">
-                      <i data-lucide="x" class="icon-xs"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- AI Detection Summary & Confidence Notice -->
-                <div class="detected-box" id="detectedSuggestions" hidden>
-                  <div class="detected-top-row">
-                    <span class="detected-label mono" id="detectedHeading"><i data-lucide="sparkles" class="icon-xs"></i> AI VISION MATCHES &mdash; TAP TO CONFIRM:</span>
-                    <span class="confidence-pill mono" id="aiConfidenceBadge" hidden>92% MATCH</span>
-                  </div>
-                  <p class="detected-note" id="detectedNote" hidden></p>
-                  <div class="suggestion-chips" id="suggestionChips"></div>
+                  <span class="card-kicker">GRAM-ACCURATE NUTRITION DATABASE</span>
+                  <h3>Food &amp; Meal Calorie Calculator</h3>
+                  <p>Search any Indian or everyday fitness food, or type a full meal with grams (e.g. &ldquo;200g chicken breast, 150g rice, 2 roti&rdquo;) for instant calories and macros.</p>
                 </div>
 
                 <div class="food-search-wrap">
-                  <label for="foodSearchInput">Type exact meal &amp; grams (e.g. &ldquo;200g chicken breast, 150g rice&rdquo; or &ldquo;3 boiled eggs, 2 roti&rdquo;)</label>
+                  <label for="foodSearchInput">Search a dish or type your full meal with grams / quantity</label>
                   <div class="search-row">
                     <div class="search-input-box">
                       <i data-lucide="search" class="icon-xs search-ico"></i>
-                      <input type="text" id="foodSearchInput" placeholder="e.g. 150g paneer, 2 roti or banana..." autocomplete="off" />
+                      <input type="text" id="foodSearchInput" placeholder="e.g. 200g chicken breast, 150g rice or 3 boiled eggs..." autocomplete="off" />
                     </div>
                     <button type="button" class="btn-pill-white btn-pill-sm" id="analyzeTextFoodBtn">Calculate</button>
                   </div>
                   <div class="food-autocomplete" id="foodAutocomplete" hidden></div>
                 </div>
 
-                <div class="quick-meals">
-                  <span class="quick-kicker mono">POPULAR MEALS:</span>
+                <div class="meal-examples">
+                  <span class="quick-kicker mono">TRY A FULL MEAL COMBO:</span>
                   <div class="quick-chips">
+                    <button type="button" class="example-pill" data-combo="200g chicken breast, 150g white rice">200g chicken + 150g rice</button>
+                    <button type="button" class="example-pill" data-combo="150g paneer, 2 roti">150g paneer + 2 roti</button>
+                    <button type="button" class="example-pill" data-combo="3 boiled eggs, 50g oats, 1 banana">3 eggs + 50g oats + banana</button>
+                    <button type="button" class="example-pill" data-combo="1 ragi mudde, 150g dal">Ragi mudde + dal</button>
+                  </div>
+                </div>
+
+                <div class="quick-meals">
+                  <div class="quick-meals-head">
+                    <span class="quick-kicker mono">BROWSE POPULAR FOODS:</span>
+                    <div class="food-cat-tabs" id="foodCatTabs" role="tablist" aria-label="Food Categories">
+                      <button type="button" class="cat-pill is-active" data-cat="all">All</button>
+                      <button type="button" class="cat-pill" data-cat="indian">Indian</button>
+                      <button type="button" class="cat-pill" data-cat="protein">High Protein</button>
+                      <button type="button" class="cat-pill" data-cat="produce">Fruits &amp; Veg</button>
+                    </div>
+                  </div>
+                  <div class="quick-chips" id="quickMealChips">
                     <button type="button" class="quick-chip" data-food="Grilled Chicken & Rice Bowl">Chicken &amp; Rice</button>
                     <button type="button" class="quick-chip" data-food="Paneer Bhurji & 2 Roti">Paneer &amp; Roti</button>
                     <button type="button" class="quick-chip" data-food="Masala Dosa with Sambar">Masala Dosa</button>
@@ -753,9 +729,18 @@
                     <button type="button" class="quick-chip" data-food="Chicken Biryani">Chicken Biryani</button>
                     <button type="button" class="quick-chip" data-food="Oats & Whey Protein Bowl">Oats &amp; Whey</button>
                     <button type="button" class="quick-chip" data-food="Ragi Mudde & Sambar">Ragi Mudde</button>
+                    <button type="button" class="quick-chip" data-food="Idli (Steamed)">Idli</button>
+                    <button type="button" class="quick-chip" data-food="Soya Chunks (Dry Weight)">Soya Chunks</button>
+                    <button type="button" class="quick-chip" data-food="Dal Chawal & Curd">Dal Chawal</button>
+                    <button type="button" class="quick-chip" data-food="Whole Wheat Roti / Chapati">Roti / Chapati</button>
                     <button type="button" class="quick-chip" data-food="Banana">Banana</button>
                   </div>
                 </div>
+
+                <p class="athlete-footnote">
+                  <i data-lucide="info" class="icon-xs"></i>
+                  <span><strong>Coach Tip:</strong> Weighing foods like rice, paneer, oats, and chicken on a basic kitchen scale for 2 weeks makes fat loss and muscle gain effortless.</span>
+                </p>
               </div>
 
               <div class="food-col-right">
@@ -1380,7 +1365,7 @@
           <h4>Explore</h4>
           <ul>
             <li><a href="#programs">Coaching Programs</a></li>
-            <li><a href="#tools">Food Calorie Scanner</a></li>
+            <li><a href="#tools">Food Calorie Calculator</a></li>
             <li><a href="#tools">BMI Calculator</a></li>
             <li><a href="#how-it-works">How It Works</a></li>
             <li><a href="#faq">FAQ</a></li>

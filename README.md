@@ -3,7 +3,7 @@
 Official fitness coaching website for **Nishant Chander** (*Mr. Karnataka & Mr. Kolar — Men's Physique*), built for **GitHub Pages** with zero build step.
 
 ## Contact & Location
-- **Location:** Bangalore, India (Online Fitness Coaching Worldwide)
+- **Location:** Bangalore, India (Open to Online Coaching Anywhere)
 - **WhatsApp / Phone:** +91 78928 97133
 - **Email:** nishantchander81@gmail.com
 - **Instagram:** [@nishantchander.fit](https://www.instagram.com/nishantchander.fit?lqvp=dnVqdTR2eGIyYzRl)

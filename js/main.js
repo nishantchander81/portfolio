@@ -1,5 +1,5 @@
 /**
- * NISHANT CHANDER — FITNESS COACH (Bangalore & Online Worldwide)
+ * NISHANT CHANDER — FITNESS COACH (Bangalore • Open to Online Coaching)
  * Powers: Food Photo Calorie Checker, BMI Calculator, Daily Calorie & Protein Tool,
  * Goal Selector Strip, Duration Switcher, UX Toasts & WhatsApp/Email Coaching Dispatch.
  */

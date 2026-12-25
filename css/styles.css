@@ -621,26 +621,18 @@ button { cursor: pointer; background: none; border: none; }
   color: var(--text-muted);
 }
 
-.hero-slots-pill {
+.hero-title-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.34rem 0.72rem;
+  padding: 0.34rem 0.78rem;
   border-radius: var(--radius-pill);
-  background: rgba(74, 222, 128, 0.14);
-  border: 1px solid rgba(74, 222, 128, 0.34);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--pulse-green);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #E5E7EB;
   white-space: nowrap;
-}
-
-.slots-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--vein-green);
-  box-shadow: 0 0 8px var(--vein-green);
 }
 
 /* ==========================================================================
@@ -2242,10 +2234,10 @@ button { cursor: pointer; background: none; border: none; }
 }
 
 [data-theme='light'] .hero-card-id strong { color: #09090B; }
-[data-theme='light'] .hero-slots-pill {
-  background: rgba(22, 163, 74, 0.1);
-  border-color: rgba(22, 163, 74, 0.3);
-  color: #15803D;
+[data-theme='light'] .hero-title-tag {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #27272A;
 }
 
 /* Keep Vision Biceps Section Dark & Cinematic in Both Themes */
